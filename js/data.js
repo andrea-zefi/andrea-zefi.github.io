@@ -1,24 +1,20 @@
 /**
- * Bilingual data store (EN / IT) for Andrea Zefi's portfolio.
- *
- * Structured like JSON inside a JS file so it works cleanly on GitHub Pages,
- * local dev servers, and even when opening index.html directly via file://.
+ * Bilingual data store (EN / IT) for Andrea Zefi's minimal portfolio.
+ * Works on GitHub Pages, local dev servers, and directly via file://.
  */
 window.PORTFOLIO_DATA = {
   meta: {
     name: "Andrea Zefi",
     githubUrl: "https://github.com/andrea-zefi",
-    school: 'I.I.S. "G. Vallauri" Fossano',
-    // Optional: add your public contact email here if you want to display it.
-    email: ""
+    school: 'I.I.S. "G. Vallauri" Fossano'
   },
 
   i18n: {
     en: {
       page: {
-        title: "Andrea Zefi — IT Student & Developer",
+        title: "Andrea Zefi — Portfolio",
         description:
-          "Andrea Zefi — 4th-year Computer Science student at I.I.S. G. Vallauri Fossano. Portfolio showcasing skills in C, C#, Python, HTML, CSS, JavaScript, JSON, and Bash."
+          "Andrea Zefi — 4th-year Computer Science student at I.I.S. G. Vallauri Fossano. Minimal bilingual portfolio showcasing C, C#, Python, HTML, CSS, JavaScript, JSON, and Bash."
       },
       a11y: {
         skipToContent: "Skip to content",
@@ -36,97 +32,81 @@ window.PORTFOLIO_DATA = {
         contact: "Contact"
       },
       hero: {
-        status: "4th-Year CS Student · I.I.S. G. Vallauri",
-        greeting: "Hi, I'm",
+        eyebrow: 'I.I.S. "G. Vallauri" Fossano · 4th Year CS',
+        title: "Computer Science student building simple, structured software.",
         subtitle:
-          "IT student in Fossano, Italy, focused on computer science fundamentals, clean software engineering, and modern web development.",
-        ctaProjects: "View Projects",
-        ctaContact: "Get in Touch",
-        stackLabel: "Stack:"
-      },
-      terminal: {
-        hint: "Run:",
-        role: "4th-year Computer Science Student",
-        location: "Fossano (CN), Italy",
-        focus: "Systems, software & web development",
-        schoolTrack: "Computer Science (Informatica)",
-        year: "4th Year (ongoing)",
-        cleared: "Terminal cleared. Pick a command below."
+          "I'm Andrea Zefi. I study computer science in Fossano, Italy, and work with C, C#, Python, HTML, CSS, JavaScript, JSON, and Bash.",
+        ctaProjects: "View projects",
+        ctaContact: "Contact",
+        placeholderCaption: "Photo placeholder"
       },
       about: {
-        title: "About Me",
-        subtitle: "A quick overview of who I am and what I enjoy building.",
-        p1: 'I\'m Andrea Zefi, a 4th-year Computer Science student at I.I.S. "G. Vallauri" in Fossano (Piedmont, Italy). I enjoy understanding how software works from the ground up — from low-level logic in C to structured applications in C# and Python, all the way to clean interfaces built with HTML, CSS, and JavaScript.',
-        p2: "Alongside programming, I regularly work with JSON for structured data and Bash scripts to automate tasks and stay efficient on the command line. This portfolio is a living front end that will grow alongside my school and personal projects.",
+        title: "About",
+        p1: 'I\'m Andrea Zefi, a 4th-year Computer Science student at I.I.S. "G. Vallauri" in Fossano (Piedmont, Italy). I focus on understanding fundamentals clearly — from low-level C programs to object-oriented code in C#, Python scripting, and clean front-end web pages.',
+        p2: "Alongside code, I use JSON for structured data and Bash for everyday command-line workflows. This site is kept intentionally minimal and grows as I publish new school and personal projects.",
         factSchoolLabel: "School",
-        factYearLabel: "Year & Track",
-        factYearValue: "4th Year · CS",
-        factYearSub: "Computer Science",
-        factLangsLabel: "Spoken Languages",
-        factLangsValue: "Italian · English",
-        factLangsSub: "Bilingual site",
-        factCodeLabel: "Technologies",
-        factCodeSub: "Languages & formats"
+        factYearLabel: "Track",
+        factYearValue: "4th Year · Computer Science",
+        factLocationLabel: "Location",
+        factLocationValue: "Fossano (CN), Italy",
+        factLangsLabel: "Languages",
+        factLangsValue: "Italian, English"
       },
       skills: {
-        title: "Skills & Languages",
-        subtitle: "Languages, markup, data formats, and scripting tools I work with.",
+        title: "Skills",
+        subtitle: "Languages, markup, data formats, and shell scripting.",
         filterAll: "All",
         filterSystems: "Systems & Software",
         filterWeb: "Web",
-        filterData: "Data & Scripting",
-        catSystems: "Systems",
-        catWeb: "Web",
-        catData: "Data / CLI"
+        filterData: "Data & Shell",
+        catSystems: "systems",
+        catWeb: "web",
+        catData: "data / shell"
       },
       projects: {
         title: "Projects",
-        subtitle: "Selected slots ready for upcoming school and personal repositories.",
-        viewGithub: "View all on GitHub",
-        statusTemplate: "Template",
-        statusLive: "Live",
-        slotLabel: "Slot",
-        repoLink: "GitHub profile",
-        note: "These cards are starter templates structured around my stack. Update the projects array in js/data.js as new repositories are published on GitHub."
+        subtitle: "Placeholder slots ready for upcoming repositories.",
+        viewGithub: "GitHub profile ↗",
+        placeholderTag: "placeholder",
+        statusLive: "live",
+        repoLink: "GitHub ↗",
+        note: "Starter placeholders — replace titles, descriptions, images, and links in js/data.js as projects are published."
       },
       education: {
         title: "Education",
-        subtitle: "Academic path and core computer science studies.",
-        date: "Current · 4th Year",
-        badge: "In Progress",
-        track: "High School Diploma Track · Computer Science & Telecommunications (Informatica)",
-        desc: "Studying programming fundamentals, algorithms, object-oriented software development, web front-end technologies, structured data representation, and command-line workflows."
+        date: "4th Year · Ongoing",
+        location: "Fossano (CN), Italy",
+        track: "Computer Science & Telecommunications (Informatica)",
+        desc: "Coursework covering programming fundamentals, algorithms, object-oriented development, front-end web technologies, structured data, and command-line tooling."
       },
       contact: {
         title: "Contact",
-        subtitle: "Want to talk about a project, study together, or just say hello?",
-        lead: "I'm always glad to connect with fellow students, developers, and anyone interested in technology.",
+        subtitle: "Open to conversations about code, school projects, and collaboration.",
         locationLabel: "Location",
         locationValue: "Fossano (CN), Italy",
-        schoolLabel: "School",
         nameLabel: "Name",
         namePlaceholder: "Your name",
         emailLabel: "Email",
         emailPlaceholder: "you@example.com",
         messageLabel: "Message",
-        messagePlaceholder: "Write your message here...",
-        sendBtn: "Send Message",
-        demoHint: "Front-end preview — no backend connected yet.",
+        messagePlaceholder: "Write a message...",
+        sendBtn: "Send message",
+        demoHint: "Front-end demo only.",
         errRequired: "Please fill in your name, email, and message.",
         errEmail: "Please enter a valid email address.",
-        successDemo: "Thanks, {name}! Form validation passed (demo mode — connect a backend or form service to deliver emails)."
+        successDemo: "Thanks, {name}. Validation passed (demo only — no backend connected)."
       },
       footer: {
-        builtWith: "Built with HTML, CSS, JS & JSON",
-        backToTop: "Back to top ↑"
+        builtWith: "HTML · CSS · JS · JSON",
+        backToTop: "Top ↑"
       }
     },
 
     it: {
       page: {
-        title: "Andrea Zefi — Studente di Informatica & Developer",
+        title: "Andrea Zefi — Portfolio",
         description:
-          "Andrea Zefi — Studente del 4° anno di Informatica presso l'I.I.S. G. Vallauri di Fossano. Portfolio con competenze in C, C#, Python, HTML, CSS, JavaScript, JSON e Bash."
+          "Andrea Zefi — Studente del 4° anno di Informatica presso l'I.I.S. G. Vallauri di Fossano. Portfolio minimale bilingue con C, C#, Python, HTML, CSS, JavaScript, JSON e Bash."
       },
       a11y: {
         skipToContent: "Vai al contenuto",
@@ -144,237 +124,200 @@ window.PORTFOLIO_DATA = {
         contact: "Contatti"
       },
       hero: {
-        status: "4ª Superiore Informatica · I.I.S. G. Vallauri",
-        greeting: "Ciao, sono",
+        eyebrow: 'I.I.S. "G. Vallauri" Fossano · 4ª Informatica',
+        title: "Studente di Informatica, creo software semplice e strutturato.",
         subtitle:
-          "Studente di Informatica a Fossano, appassionato di basi dell'informatica, sviluppo software pulito e web design moderno.",
-        ctaProjects: "Vedi Progetti",
-        ctaContact: "Contattami",
-        stackLabel: "Stack:"
-      },
-      terminal: {
-        hint: "Esegui:",
-        role: "Studente di Informatica (4° anno)",
-        location: "Fossano (CN), Italia",
-        focus: "Sistemi, software e sviluppo web",
-        schoolTrack: "Indirizzo Informatica",
-        year: "4° Anno (in corso)",
-        cleared: "Terminale pulito. Scegli un comando qui sotto."
+          "Sono Andrea Zefi. Studio informatica a Fossano e lavoro con C, C#, Python, HTML, CSS, JavaScript, JSON e Bash.",
+        ctaProjects: "Vedi progetti",
+        ctaContact: "Contatti",
+        placeholderCaption: "Spazio foto"
       },
       about: {
         title: "Chi sono",
-        subtitle: "Una breve panoramica su chi sono e su cosa mi piace costruire.",
-        p1: 'Sono Andrea Zefi, studente del 4° anno di Informatica all\'I.I.S. "G. Vallauri" di Fossano (CN). Mi piace capire come funziona il software dalle basi — dalla logica a basso livello in C alle applicazioni strutturate in C# e Python, fino ad interfacce curate in HTML, CSS e JavaScript.',
-        p2: "Oltre alla programmazione, utilizzo JSON per gestire dati strutturati e script Bash per automatizzare attività e lavorare in modo rapido da terminale. Questo portfolio è un front-end in evoluzione che crescerà insieme ai miei progetti scolastici e personali.",
+        p1: 'Sono Andrea Zefi, studente del 4° anno di Informatica all\'I.I.S. "G. Vallauri" di Fossano (CN). Mi concentro sulle basi: dai programmi a basso livello in C al codice orientato agli oggetti in C#, scripting in Python e pagine web pulite.',
+        p2: "Oltre al codice, uso JSON per dati strutturati e Bash per il lavoro quotidiano da terminale. Questo sito resta volutamente essenziale e crescerà man mano che pubblico nuovi progetti scolastici e personali.",
         factSchoolLabel: "Scuola",
-        factYearLabel: "Anno e Indirizzo",
-        factYearValue: "4ª · Informatica",
-        factYearSub: "Istituto Tecnico Tecnologico",
-        factLangsLabel: "Lingue Parlate",
-        factLangsValue: "Italiano · Inglese",
-        factLangsSub: "Sito bilingue",
-        factCodeLabel: "Tecnologie",
-        factCodeSub: "Linguaggi e formati"
+        factYearLabel: "Indirizzo",
+        factYearValue: "4ª Superiore · Informatica",
+        factLocationLabel: "Posizione",
+        factLocationValue: "Fossano (CN), Italia",
+        factLangsLabel: "Lingue",
+        factLangsValue: "Italiano, Inglese"
       },
       skills: {
-        title: "Competenze e Linguaggi",
-        subtitle: "Linguaggi di programmazione, markup, formati dati e strumenti di scripting che conosco.",
+        title: "Competenze",
+        subtitle: "Linguaggi, markup, formati dati e scripting da shell.",
         filterAll: "Tutti",
         filterSystems: "Sistemi & Software",
         filterWeb: "Web",
-        filterData: "Dati & Scripting",
-        catSystems: "Sistemi",
-        catWeb: "Web",
-        catData: "Dati / CLI"
+        filterData: "Dati & Shell",
+        catSystems: "sistemi",
+        catWeb: "web",
+        catData: "dati / shell"
       },
       projects: {
         title: "Progetti",
-        subtitle: "Spazi predisposti per accogliere i miei prossimi repository scolastici e personali.",
-        viewGithub: "Vedi tutto su GitHub",
-        statusTemplate: "Template",
-        statusLive: "Online",
-        slotLabel: "Slot",
-        repoLink: "Profilo GitHub",
-        note: "Queste schede sono template iniziali pensati sul mio stack. Aggiorna l'array projects in js/data.js man mano che pubblichi nuovi repository su GitHub."
+        subtitle: "Spazi segnaposto pronti per i prossimi repository.",
+        viewGithub: "Profilo GitHub ↗",
+        placeholderTag: "placeholder",
+        statusLive: "online",
+        repoLink: "GitHub ↗",
+        note: "Schede segnaposto — sostituisci titoli, descrizioni, immagini e link in js/data.js quando pubblichi nuovi progetti."
       },
       education: {
-        title: "Percorso di Studi",
-        subtitle: "Formazione scolastica e materie principali in ambito informatico.",
-        date: "Attuale · 4° Anno",
-        badge: "In Corso",
-        track: "Diploma di Istruzione Tecnica · Informatica e Telecomunicazioni (Indirizzo Informatica)",
-        desc: "Studio dei fondamenti di programmazione, algoritmi, programmazione orientata agli oggetti, tecnologie web front-end, rappresentazione strutturata dei dati e workflow da riga di comando."
+        title: "Percorso",
+        date: "4° Anno · In corso",
+        location: "Fossano (CN), Italia",
+        track: "Informatica e Telecomunicazioni (Indirizzo Informatica)",
+        desc: "Studio dei fondamenti di programmazione, algoritmi, sviluppo orientato agli oggetti, tecnologie web front-end, dati strutturati e strumenti da riga di comando."
       },
       contact: {
         title: "Contatti",
-        subtitle: "Vuoi confrontarti su un progetto, collaborare o semplicemente salutarmi?",
-        lead: "Sono sempre felice di connettermi con altri studenti, sviluppatori e appassionati di tecnologia.",
+        subtitle: "Disponibile per confrontarsi su codice, progetti scolastici e collaborazioni.",
         locationLabel: "Posizione",
         locationValue: "Fossano (CN), Italia",
-        schoolLabel: "Scuola",
         nameLabel: "Nome",
         namePlaceholder: "Il tuo nome",
         emailLabel: "Email",
         emailPlaceholder: "nome@esempio.it",
         messageLabel: "Messaggio",
-        messagePlaceholder: "Scrivi qui il tuo messaggio...",
-        sendBtn: "Invia Messaggio",
-        demoHint: "Anteprima front-end — nessun backend collegato.",
+        messagePlaceholder: "Scrivi un messaggio...",
+        sendBtn: "Invia messaggio",
+        demoHint: "Solo demo front-end.",
         errRequired: "Compila nome, email e messaggio.",
         errEmail: "Inserisci un indirizzo email valido.",
-        successDemo: "Grazie, {name}! La validazione del modulo è andata a buon fine (modalità demo — collega un backend o un servizio form per inviare email reali)."
+        successDemo: "Grazie, {name}. Validazione superata (solo demo — nessun backend collegato)."
       },
       footer: {
-        builtWith: "Realizzato con HTML, CSS, JS e JSON",
-        backToTop: "Torna su ↑"
+        builtWith: "HTML · CSS · JS · JSON",
+        backToTop: "Su ↑"
       }
     }
   },
 
   skills: [
     {
-      id: "c",
       name: "C",
-      symbol: "C",
       category: "systems",
-      color: "#60A5FA",
-      topics: ["Pointers", "Memory", "Algorithms"],
+      topics: "pointers · memory · algorithms",
       desc: {
-        en: "Procedural programming, low-level logic, memory concepts, and core algorithmic problem solving.",
-        it: "Programmazione procedurale, logica a basso livello, gestione della memoria e risoluzione di problemi algoritmici."
+        en: "Procedural programming, low-level logic, and algorithmic problem solving.",
+        it: "Programmazione procedurale, logica a basso livello e algoritmi."
       }
     },
     {
-      id: "csharp",
       name: "C#",
-      symbol: "C#",
       category: "systems",
-      color: "#A78BFA",
-      topics: ["OOP", ".NET", "Classes"],
+      topics: "oop · .net · classes",
       desc: {
-        en: "Object-oriented design, strongly typed application logic, and structured desktop or console programs.",
-        it: "Programmazione orientata agli oggetti, codice tipizzato e applicazioni console o desktop ben strutturate."
+        en: "Object-oriented design and structured console or desktop applications.",
+        it: "Sviluppo orientato agli oggetti e applicazioni strutturate."
       }
     },
     {
-      id: "python",
       name: "Python",
-      symbol: "Py",
       category: "systems",
-      color: "#FBBF24",
-      topics: ["Scripting", "Logic", "Automation"],
+      topics: "scripting · logic · automation",
       desc: {
-        en: "Clean, readable code for rapid prototyping, everyday utilities, and algorithmic exercises.",
-        it: "Codice pulito e leggibile per prototipazione rapida, utility quotidiane ed esercizi algoritmici."
+        en: "Readable scripts for quick tools, exercises, and everyday automation.",
+        it: "Script leggibili per utility rapide, esercizi e automazione."
       }
     },
     {
-      id: "html",
       name: "HTML",
-      symbol: "<>",
       category: "web",
-      color: "#FB923C",
-      topics: ["HTML5", "Semantic", "A11y"],
+      topics: "html5 · semantic · accessibility",
       desc: {
-        en: "Semantic document structure, accessible markup, and clean page architecture for the modern web.",
-        it: "Struttura semantica del documento, markup accessibile e architettura pulita per pagine web moderne."
+        en: "Semantic page structure and accessible markup for web documents.",
+        it: "Struttura semantica e markup accessibile per pagine web."
       }
     },
     {
-      id: "css",
       name: "CSS",
-      symbol: "{}",
       category: "web",
-      color: "#38BDF8",
-      topics: ["Flexbox", "Grid", "Responsive"],
+      topics: "flexbox · grid · responsive",
       desc: {
-        en: "Responsive layouts, custom properties, theming (light/dark), and polished micro-interactions.",
-        it: "Layout responsive, variabili CSS, temi chiaro/scuro e micro-interazioni curate."
+        en: "Clean layout systems, custom properties, and responsive design.",
+        it: "Layout puliti, variabili CSS e design responsive."
       }
     },
     {
-      id: "js",
       name: "JavaScript",
-      symbol: "JS",
       category: "web",
-      color: "#FACC15",
-      topics: ["ES6+", "DOM", "Events"],
+      topics: "es6+ · dom · events",
       desc: {
-        en: "Interactive front-end behavior, dynamic DOM rendering, state handling, and client-side i18n.",
-        it: "Interattività front-end, manipolazione dinamica del DOM, gestione dello stato e traduzioni lato client."
+        en: "Interactive UI behavior, DOM rendering, and client-side translations.",
+        it: "Interattività UI, manipolazione del DOM e traduzioni lato client."
       }
     },
     {
-      id: "json",
       name: "JSON",
-      symbol: "[ ]",
       category: "data",
-      color: "#34D399",
-      topics: ["Schemas", "Configs", "Data"],
+      topics: "schemas · configs · data",
       desc: {
-        en: "Structured data modeling, configuration files, and clean key-value payloads for web apps.",
-        it: "Modellazione di dati strutturati, file di configurazione e scambio di dati pulito per applicazioni web."
+        en: "Structured data modeling, configuration files, and web payloads.",
+        it: "Modellazione di dati strutturati, configurazioni e payload web."
       }
     },
     {
-      id: "bash",
-      name: "Bash",
-      symbol: "$_",
+      name: "bash",
       category: "data",
-      color: "#2DD4BF",
-      topics: ["Shell", "CLI", "Automation"],
+      topics: "shell · cli · automation",
       desc: {
-        en: "Shell scripting, file and process automation, and productive command-line workflows.",
-        it: "Scripting da shell, automazione di file e processi e flussi di lavoro rapidi da riga di comando."
+        en: "Shell scripting and efficient command-line workflows.",
+        it: "Scripting da shell e flussi di lavoro da riga di comando."
       }
     }
   ],
 
   /**
-   * Starter project slots aligned with Andrea's stack.
-   * Replace entries below with real repository titles, descriptions, and URLs.
+   * Placeholder project slots — swap with real repositories later.
+   * Set status: "live" to display the live label instead of placeholder.
    */
   projects: [
     {
-      slot: "01",
+      id: "01",
+      previewLabel: "project_01.png",
       title: {
-        en: "Systems & Algorithms Lab",
-        it: "Laboratorio Sistemi e Algoritmi"
+        en: "Project Title 01",
+        it: "Titolo Progetto 01"
       },
       desc: {
-        en: "Placeholder for a C or Python project — such as a CLI utility, data-structure implementation, or algorithmic exercise.",
-        it: "Spazio dedicato a un progetto in C o Python — ad esempio un tool da terminale, una struttura dati o un esercizio algoritmico."
+        en: "Reserved for a C or Python project — CLI tool, data structure, or coursework.",
+        it: "Spazio per un progetto in C o Python — tool CLI, struttura dati o esercizio."
       },
-      tags: ["C", "Python", "CLI"],
-      status: "template",
+      stack: "C · Python",
+      status: "placeholder",
       url: "https://github.com/andrea-zefi"
     },
     {
-      slot: "02",
+      id: "02",
+      previewLabel: "project_02.png",
       title: {
-        en: "Object-Oriented Application",
-        it: "Applicazione Orientata agli Oggetti"
+        en: "Project Title 02",
+        it: "Titolo Progetto 02"
       },
       desc: {
-        en: "Placeholder for a C# school or personal project featuring clean OOP architecture and JSON-based data persistence.",
-        it: "Spazio dedicato a un progetto scolastico o personale in C# con architettura OOP e salvataggio dati in JSON."
+        en: "Reserved for a C# application using object-oriented design and JSON data.",
+        it: "Spazio per un'applicazione C# orientata agli oggetti con dati in JSON."
       },
-      tags: ["C#", "OOP", "JSON"],
-      status: "template",
+      stack: "C# · JSON",
+      status: "placeholder",
       url: "https://github.com/andrea-zefi"
     },
     {
-      slot: "03",
+      id: "03",
+      previewLabel: "project_03.png",
       title: {
-        en: "Interactive Web Front-End",
-        it: "Front-End Web Interattivo"
+        en: "Project Title 03",
+        it: "Titolo Progetto 03"
       },
       desc: {
-        en: "Placeholder for a responsive web app built with semantic HTML, modern CSS, JavaScript interactivity, and Bash tooling.",
-        it: "Spazio dedicato a una web app responsive realizzata con HTML semantico, CSS moderno, JavaScript e script Bash."
+        en: "Reserved for a minimal web project built with HTML, CSS, JavaScript, and Bash.",
+        it: "Spazio per un progetto web realizzato con HTML, CSS, JavaScript e Bash."
       },
-      tags: ["HTML", "CSS", "JS", "bash"],
-      status: "template",
+      stack: "HTML · CSS · JS · bash",
+      status: "placeholder",
       url: "https://github.com/andrea-zefi"
     }
   ]

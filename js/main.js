@@ -1,7 +1,7 @@
 /**
- * Main interactive logic for Andrea Zefi's portfolio.
- * Handles IT/EN i18n, theme switching, skill filtering, interactive terminal,
- * mobile nav, active section highlight, scroll reveal, and demo contact form.
+ * Minimal client-side logic for Andrea Zefi's portfolio.
+ * Handles EN/IT i18n, light/dark toggle, skill filters, mobile nav,
+ * active section links, and demo contact form validation.
  */
 (function () {
   'use strict';
@@ -11,12 +11,10 @@
 
   const state = {
     lang: document.documentElement.getAttribute('lang') === 'it' ? 'it' : 'en',
-    theme: document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark',
-    skillFilter: 'all',
-    terminalCmd: 'profile'
+    theme: document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light',
+    skillFilter: 'all'
   };
 
-  /* Helper: resolve dotted key like "hero.subtitle" */
   function t(key) {
     const dict = DATA.i18n[state.lang] || DATA.i18n.en;
     return key.split('.').reduce((acc, part) => (acc && acc[part] !== undefined ? acc[part] : null), dict);
@@ -65,9 +63,7 @@
 
     renderSkills();
     renderProjects();
-    renderTerminal(state.terminalCmd);
 
-    // Clear stale validation status text on language switch
     const status = document.getElementById('form-status');
     if (status) {
       status.textContent = '';
@@ -85,14 +81,14 @@
   }
 
   /* ------------------------------------------------------------------------
-   * 2. Theme Toggle (Dark / Light)
+   * 2. Theme Toggle (Light default / Dark)
    * ------------------------------------------------------------------------ */
   function applyTheme(theme) {
     state.theme = theme;
     document.documentElement.setAttribute('data-theme', theme);
     const metaTheme = document.querySelector('meta[name="theme-color"]');
     if (metaTheme) {
-      metaTheme.setAttribute('content', theme === 'dark' ? '#0B0E14' : '#F6F8FB');
+      metaTheme.setAttribute('content', theme === 'dark' ? '#111111' : '#F5F5F5');
     }
   }
 
@@ -102,16 +98,16 @@
     applyTheme(state.theme);
 
     btn.addEventListener('click', () => {
-      const next = state.theme === 'dark' ? 'light' : 'dark';
+      const next = state.theme === 'light' ? 'dark' : 'light';
       applyTheme(next);
       try {
-        localStorage.setItem('az-theme', next);
+        localStorage.setItem('az-theme-v2', next);
       } catch (e) {}
     });
   }
 
   /* ------------------------------------------------------------------------
-   * 3. Skills Grid & Category Filters
+   * 3. Skills Wireframe Grid & Filter Tabs
    * ------------------------------------------------------------------------ */
   function getCategoryLabel(cat) {
     if (cat === 'systems') return t('skills.catSystems');
@@ -123,25 +119,21 @@
     const grid = document.getElementById('skills-grid');
     if (!grid) return;
 
-    const filtered = state.skillFilter === 'all'
+    const items = state.skillFilter === 'all'
       ? DATA.skills
       : DATA.skills.filter((item) => item.category === state.skillFilter);
 
-    grid.innerHTML = filtered
+    grid.innerHTML = items
       .map((skill) => {
         const desc = skill.desc[state.lang] || skill.desc.en;
-        const topics = skill.topics.map((topic) => `<li>${escapeHtml(topic)}</li>`).join('');
         return `
-          <article class="skill-card" style="--lang-color: ${escapeHtml(skill.color)}">
-            <div class="skill-card-top">
-              <span class="skill-icon" aria-hidden="true">${escapeHtml(skill.symbol)}</span>
-              <span class="skill-category">${escapeHtml(getCategoryLabel(skill.category))}</span>
-            </div>
-            <div>
+          <article class="skill-cell">
+            <div class="skill-head">
               <h3 class="skill-name">${escapeHtml(skill.name)}</h3>
-              <p class="skill-desc">${escapeHtml(desc)}</p>
+              <span class="skill-cat">${escapeHtml(getCategoryLabel(skill.category))}</span>
             </div>
-            <ul class="skill-topics">${topics}</ul>
+            <p class="skill-desc">${escapeHtml(desc)}</p>
+            <p class="skill-tags">${escapeHtml(skill.topics)}</p>
           </article>
         `;
       })
@@ -153,14 +145,13 @@
     if (!container) return;
 
     container.addEventListener('click', (event) => {
-      const btn = event.target.closest('.filter-btn');
+      const btn = event.target.closest('.filter-tab');
       if (!btn) return;
-
       const filter = btn.getAttribute('data-filter');
       if (!filter || filter === state.skillFilter) return;
 
       state.skillFilter = filter;
-      container.querySelectorAll('.filter-btn').forEach((el) => {
+      container.querySelectorAll('.filter-tab').forEach((el) => {
         el.classList.toggle('is-active', el === btn);
       });
       renderSkills();
@@ -168,47 +159,39 @@
   }
 
   /* ------------------------------------------------------------------------
-   * 4. Projects Grid
+   * 4. Projects (Figma Wireframe Placeholders)
    * ------------------------------------------------------------------------ */
   function renderProjects() {
     const grid = document.getElementById('projects-grid');
     if (!grid) return;
 
-    const statusTemplate = t('projects.statusTemplate');
-    const statusLive = t('projects.statusLive');
-    const slotLabel = t('projects.slotLabel');
-    const repoLinkLabel = t('projects.repoLink');
+    const placeholderTag = t('projects.placeholderTag');
+    const liveTag = t('projects.statusLive');
+    const repoLink = t('projects.repoLink');
 
     grid.innerHTML = DATA.projects
       .map((project) => {
         const title = project.title[state.lang] || project.title.en;
         const desc = project.desc[state.lang] || project.desc.en;
-        const tags = project.tags.map((tag) => `<li>${escapeHtml(tag)}</li>`).join('');
-        const isLive = project.status === 'live';
-        const statusLabel = isLive ? statusLive : statusTemplate;
+        const status = project.status === 'live' ? liveTag : placeholderTag;
 
         return `
           <article class="project-card">
-            <div class="project-top">
-              <span class="project-folder" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
-                </svg>
-              </span>
-              <span class="project-status${isLive ? ' is-live' : ''}">${escapeHtml(statusLabel)}</span>
+            <div class="placeholder-box project-thumb" aria-hidden="true">
+              <svg class="wireframe-x" viewBox="0 0 100 100" preserveAspectRatio="none">
+                <line x1="0" y1="0" x2="100" y2="100"></line>
+                <line x1="100" y1="0" x2="0" y2="100"></line>
+              </svg>
+              <span class="placeholder-caption">${escapeHtml(project.previewLabel)}</span>
             </div>
-            <h3 class="project-title">${escapeHtml(title)}</h3>
+            <div class="project-head">
+              <h3 class="project-title">${escapeHtml(title)}</h3>
+              <span class="project-slot">${escapeHtml(status)}</span>
+            </div>
             <p class="project-desc">${escapeHtml(desc)}</p>
-            <ul class="tag-row">${tags}</ul>
-            <div class="project-footer">
-              <span class="project-slot">${escapeHtml(slotLabel)} ${escapeHtml(project.slot)}</span>
-              <a href="${escapeHtml(project.url)}" target="_blank" rel="noopener noreferrer" class="project-link">
-                <span>${escapeHtml(repoLinkLabel)}</span>
-                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M7 17L17 7"></path>
-                  <path d="M7 7h10v10"></path>
-                </svg>
-              </a>
+            <div class="project-meta">
+              <span class="project-stack">${escapeHtml(project.stack)}</span>
+              <a href="${escapeHtml(project.url)}" target="_blank" rel="noopener noreferrer" class="project-link">${escapeHtml(repoLink)}</a>
             </div>
           </article>
         `;
@@ -217,87 +200,7 @@
   }
 
   /* ------------------------------------------------------------------------
-   * 5. Interactive Hero Terminal
-   * ------------------------------------------------------------------------ */
-  function promptLine(cmdText) {
-    return `<span class="term-line"><span class="term-prompt">andrea@vallauri:~$</span> <span class="term-cmd">${escapeHtml(cmdText)}</span></span>`;
-  }
-
-  function buildTerminalHtml(cmd) {
-    const cursor = `<span class="term-line"><span class="term-prompt">andrea@vallauri:~$</span><span class="term-cursor" aria-hidden="true"></span></span>`;
-
-    if (cmd === 'skills') {
-      return [
-        promptLine('ls -1 skills/'),
-        `<span class="term-line"><span class="term-dir">systems/</span>   C   C#   Python</span>`,
-        `<span class="term-line"><span class="term-dir">web/</span>       HTML   CSS   JavaScript</span>`,
-        `<span class="term-line"><span class="term-dir">data/</span>      JSON</span>`,
-        `<span class="term-line"><span class="term-dir">shell/</span>     bash</span>`,
-        `<span class="term-line term-muted"> </span>`,
-        cursor
-      ].join('');
-    }
-
-    if (cmd === 'school') {
-      return [
-        promptLine('cat education.txt'),
-        `<span class="term-line"><span class="term-key">institute</span>  : ${escapeHtml(DATA.meta.school)}</span>`,
-        `<span class="term-line"><span class="term-key">track</span>      : ${escapeHtml(t('terminal.schoolTrack'))}</span>`,
-        `<span class="term-line"><span class="term-key">year</span>       : ${escapeHtml(t('terminal.year'))}</span>`,
-        `<span class="term-line"><span class="term-key">location</span>   : ${escapeHtml(t('terminal.location'))}</span>`,
-        `<span class="term-line term-muted"> </span>`,
-        cursor
-      ].join('');
-    }
-
-    if (cmd === 'clear') {
-      return [
-        promptLine('clear'),
-        `<span class="term-line term-muted">${escapeHtml(t('terminal.cleared'))}</span>`,
-        `<span class="term-line term-muted"> </span>`,
-        cursor
-      ].join('');
-    }
-
-    // Default: cat profile.json
-    return [
-      promptLine('cat profile.json'),
-      `<span class="term-line"><span class="term-punct">{</span></span>`,
-      `<span class="term-line">  <span class="term-key">"name"</span><span class="term-punct">:</span> <span class="term-str">"${escapeHtml(DATA.meta.name)}"</span><span class="term-punct">,</span></span>`,
-      `<span class="term-line">  <span class="term-key">"role"</span><span class="term-punct">:</span> <span class="term-str">"${escapeHtml(t('terminal.role'))}"</span><span class="term-punct">,</span></span>`,
-      `<span class="term-line">  <span class="term-key">"school"</span><span class="term-punct">:</span> <span class="term-str">"I.I.S. G. Vallauri"</span><span class="term-punct">,</span></span>`,
-      `<span class="term-line">  <span class="term-key">"location"</span><span class="term-punct">:</span> <span class="term-str">"${escapeHtml(t('terminal.location'))}"</span><span class="term-punct">,</span></span>`,
-      `<span class="term-line">  <span class="term-key">"year"</span><span class="term-punct">:</span> <span class="term-num">4</span><span class="term-punct">,</span></span>`,
-      `<span class="term-line">  <span class="term-key">"languages"</span><span class="term-punct">: [</span><span class="term-str">"C"</span>, <span class="term-str">"C#"</span>, <span class="term-str">"Python"</span>, <span class="term-str">"HTML"</span>,</span>`,
-      `<span class="term-line">                <span class="term-str">"CSS"</span>, <span class="term-str">"JS"</span>, <span class="term-str">"JSON"</span>, <span class="term-str">"bash"</span><span class="term-punct">],</span></span>`,
-      `<span class="term-line">  <span class="term-key">"i18n"</span><span class="term-punct">: [</span><span class="term-str">"EN"</span>, <span class="term-str">"IT"</span><span class="term-punct">]</span></span>`,
-      `<span class="term-line"><span class="term-punct">}</span></span>`,
-      cursor
-    ].join('');
-  }
-
-  function renderTerminal(cmd) {
-    const output = document.getElementById('terminal-output');
-    if (!output) return;
-    output.innerHTML = buildTerminalHtml(cmd);
-
-    document.querySelectorAll('.cmd-chip').forEach((chip) => {
-      chip.classList.toggle('is-active', chip.getAttribute('data-cmd') === cmd);
-    });
-  }
-
-  function initTerminal() {
-    document.querySelectorAll('.cmd-chip').forEach((chip) => {
-      chip.addEventListener('click', () => {
-        const cmd = chip.getAttribute('data-cmd') || 'profile';
-        state.terminalCmd = cmd;
-        renderTerminal(cmd);
-      });
-    });
-  }
-
-  /* ------------------------------------------------------------------------
-   * 6. Mobile Navigation & Active Link Highlight
+   * 5. Navigation & Active Section Highlight
    * ------------------------------------------------------------------------ */
   function initNavigation() {
     const toggle = document.getElementById('menu-toggle');
@@ -330,7 +233,7 @@
     const navLinks = Array.from(document.querySelectorAll('.nav-link'));
     if (!sections.length || !('IntersectionObserver' in window)) return;
 
-    const spy = new IntersectionObserver(
+    const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
           if (!entry.isIntersecting) return;
@@ -340,44 +243,14 @@
           });
         });
       },
-      { rootMargin: '-40% 0px -50% 0px' }
+      { rootMargin: '-35% 0px -55% 0px' }
     );
 
-    sections.forEach((section) => spy.observe(section));
+    sections.forEach((section) => observer.observe(section));
   }
 
   /* ------------------------------------------------------------------------
-   * 7. Scroll Reveal
-   * ------------------------------------------------------------------------ */
-  function initReveal() {
-    const elements = document.querySelectorAll('.reveal');
-    if (!elements.length) return;
-
-    const prefersReduced =
-      window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    if (prefersReduced || !('IntersectionObserver' in window)) {
-      elements.forEach((el) => el.classList.add('is-visible'));
-      return;
-    }
-
-    const observer = new IntersectionObserver(
-      (entries, obs) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('is-visible');
-            obs.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: 0.12 }
-    );
-
-    elements.forEach((el) => observer.observe(el));
-  }
-
-  /* ------------------------------------------------------------------------
-   * 8. Demo Contact Form Validation
+   * 6. Demo Contact Form Validation
    * ------------------------------------------------------------------------ */
   function initContactForm() {
     const form = document.getElementById('contact-form');
@@ -404,8 +277,7 @@
         return;
       }
 
-      const okMsg = (t('contact.successDemo') || '').replace('{name}', name);
-      status.textContent = okMsg;
+      status.textContent = (t('contact.successDemo') || '').replace('{name}', name);
       status.className = 'form-status is-success';
       form.reset();
     });
@@ -424,9 +296,7 @@
 
     initThemeToggle();
     initSkillFilters();
-    initTerminal();
     initNavigation();
-    initReveal();
     initContactForm();
     applyTranslations();
   }
