@@ -47,6 +47,20 @@
         <a href="#projects" class="nav-link" data-i18n="nav.projects">Projects</a>
         <a href="#education" class="nav-link" data-i18n="nav.education">Education</a>
         <a href="#contact" class="nav-link" data-i18n="nav.contact">Contact</a>
+        <div class="nav-dropdown" data-dropdown>
+          <button type="button" class="nav-link nav-dropdown-toggle" aria-expanded="false" aria-haspopup="true">
+            <span data-i18n="nav.applications">Applications</span>
+            <svg class="dropdown-chevron" viewBox="0 0 12 12" width="10" height="10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="2.5 4.5 6 8 9.5 4.5"></polyline>
+            </svg>
+          </button>
+          <div class="nav-dropdown-menu" role="menu">
+            <a href="file-converter.html" class="dropdown-item" role="menuitem">
+              <span class="dropdown-item-title" data-i18n="nav.fileConverter">File Converter</span>
+              <span class="dropdown-item-meta" data-i18n="nav.fileConverterMeta">universal</span>
+            </a>
+          </div>
+        </div>
       </nav>
 
       <div class="header-controls">
@@ -102,25 +116,20 @@
           </div>
         </div>
 
-        <!-- Figma-inspired placeholder frame -->
-        <figure class="hero-frame" aria-label="Portrait placeholder frame">
+        <!-- Figma-inspired profile frame -->
+        <figure class="hero-frame" aria-label="Profile portrait frame">
           <span class="frame-label" aria-hidden="true">frame / portrait</span>
-          <div class="placeholder-box hero-placeholder">
+          <div class="placeholder-box hero-placeholder has-image">
             <span class="handle handle-tl" aria-hidden="true"></span>
             <span class="handle handle-tr" aria-hidden="true"></span>
             <span class="handle handle-bl" aria-hidden="true"></span>
             <span class="handle handle-br" aria-hidden="true"></span>
 
-            <svg class="wireframe-x" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-              <line x1="0" y1="0" x2="100" y2="100"></line>
-              <line x1="100" y1="0" x2="0" y2="100"></line>
-            </svg>
-
-            <span class="placeholder-caption" data-i18n="hero.placeholderCaption">Photo placeholder</span>
+            <img src="img/github-profile.jpeg" alt="Andrea Zefi profile portrait" class="frame-image" width="736" height="1177">
           </div>
           <figcaption class="frame-meta">
-            <span>andrea_zefi.jpg</span>
-            <span>320 × 380</span>
+            <span>github-profile.jpeg</span>
+            <span>736 × 1177</span>
           </figcaption>
         </figure>
       </div>

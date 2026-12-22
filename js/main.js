@@ -69,6 +69,8 @@
       status.textContent = '';
       status.className = 'form-status';
     }
+
+    document.dispatchEvent(new CustomEvent('az:langchange', { detail: { lang: state.lang } }));
   }
 
   function setLanguage(lang) {
@@ -217,7 +219,7 @@
         toggle.setAttribute('aria-expanded', String(isOpen));
       });
 
-      nav.querySelectorAll('.nav-link').forEach((link) => {
+      nav.querySelectorAll('.nav-link:not(.nav-dropdown-toggle), .dropdown-item').forEach((link) => {
         link.addEventListener('click', closeMenu);
       });
 
@@ -228,6 +230,41 @@
         }
       });
     }
+
+    // Dropdown menus (e.g. Applications)
+    const dropdowns = Array.from(document.querySelectorAll('[data-dropdown]'));
+    const closeAllDropdowns = (except) => {
+      dropdowns.forEach((dd) => {
+        if (dd === except) return;
+        dd.classList.remove('is-open');
+        const btn = dd.querySelector('.nav-dropdown-toggle');
+        if (btn) btn.setAttribute('aria-expanded', 'false');
+      });
+    };
+
+    dropdowns.forEach((dd) => {
+      const btn = dd.querySelector('.nav-dropdown-toggle');
+      if (!btn) return;
+      btn.addEventListener('click', (event) => {
+        event.stopPropagation();
+        const willOpen = !dd.classList.contains('is-open');
+        closeAllDropdowns(dd);
+        dd.classList.toggle('is-open', willOpen);
+        btn.setAttribute('aria-expanded', String(willOpen));
+      });
+    });
+
+    document.addEventListener('click', (event) => {
+      if (!event.target.closest('[data-dropdown]')) {
+        closeAllDropdowns(null);
+      }
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        closeAllDropdowns(null);
+      }
+    });
 
     const sections = Array.from(document.querySelectorAll('main section[id]'));
     const navLinks = Array.from(document.querySelectorAll('.nav-link'));

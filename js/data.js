@@ -29,7 +29,10 @@ window.PORTFOLIO_DATA = {
         skills: "Skills",
         projects: "Projects",
         education: "Education",
-        contact: "Contact"
+        contact: "Contact",
+        applications: "Applications",
+        fileConverter: "File Converter",
+        fileConverterMeta: "universal"
       },
       hero: {
         eyebrow: 'I.I.S. "G. Vallauri" Fossano · 4th Year CS',
@@ -121,7 +124,10 @@ window.PORTFOLIO_DATA = {
         skills: "Competenze",
         projects: "Progetti",
         education: "Percorso",
-        contact: "Contatti"
+        contact: "Contatti",
+        applications: "Applicazioni",
+        fileConverter: "Convertitore File",
+        fileConverterMeta: "universale"
       },
       hero: {
         eyebrow: 'I.I.S. "G. Vallauri" Fossano · 4ª Informatica',

@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Universal client-side file converter by Andrea Zefi — audio, video, text, code, image, and PDF formats in a minimal wireframe interface.">
+  <meta name="theme-color" content="#F5F5F5">
+  <title>File Converter — Andrea Zefi</title>
+
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/converter.css">
+
+  <script>
+    (function () {
+      try {
+        var savedTheme = localStorage.getItem('az-theme-v2');
+        if (savedTheme === 'light' || savedTheme === 'dark') {
+          document.documentElement.setAttribute('data-theme', savedTheme);
+        }
+        var savedLang = localStorage.getItem('az-lang');
+        var defaultLang = (savedLang === 'it' || savedLang === 'en')
+          ? savedLang
+          : ((navigator.language || '').toLowerCase().startsWith('it') ? 'it' : 'en');
+        document.documentElement.setAttribute('lang', defaultLang);
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <a href="#main-content" class="skip-link" data-i18n="a11y.skipToContent">Skip to content</a>
+
+  <!-- Header (shared structure with index.html) -->
+  <header class="site-header" id="top">
+    <div class="container header-inner">
+      <a href="index.html" class="brand">
+        <span>Andrea Zefi</span>
+      </a>
+
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation" data-i18n-aria="a11y.primaryNav">
+        <a href="index.html#about" class="nav-link" data-i18n="nav.about">About</a>
+        <a href="index.html#skills" class="nav-link" data-i18n="nav.skills">Skills</a>
+        <a href="index.html#projects" class="nav-link" data-i18n="nav.projects">Projects</a>
+        <a href="index.html#education" class="nav-link" data-i18n="nav.education">Education</a>
+        <a href="index.html#contact" class="nav-link" data-i18n="nav.contact">Contact</a>
+        <div class="nav-dropdown" data-dropdown>
+          <button type="button" class="nav-link nav-dropdown-toggle is-active" aria-expanded="false" aria-haspopup="true">
+            <span data-i18n="nav.applications">Applications</span>
+            <svg class="dropdown-chevron" viewBox="0 0 12 12" width="10" height="10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="2.5 4.5 6 8 9.5 4.5"></polyline>
+            </svg>
+          </button>
+          <div class="nav-dropdown-menu" role="menu">
+            <a href="file-converter.html" class="dropdown-item is-active" role="menuitem">
+              <span class="dropdown-item-title" data-i18n="nav.fileConverter">File Converter</span>
+              <span class="dropdown-item-meta" data-i18n="nav.fileConverterMeta">universal</span>
+            </a>
+          </div>
+        </div>
+      </nav>
+
+      <div class="header-controls">
+        <div class="lang-switch" role="group" aria-label="Language selector" data-i18n-aria="a11y.langSwitch">
+          <button type="button" class="lang-btn" data-lang="en" aria-pressed="true">EN</button>
+          <span class="lang-sep" aria-hidden="true">/</span>
+          <button type="button" class="lang-btn" data-lang="it" aria-pressed="false">IT</button>
+        </div>
+
+        <button type="button" class="icon-btn" id="theme-toggle" aria-label="Toggle color theme" data-i18n-aria="a11y.themeToggle">
+          <svg class="icon-sun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+
+        <button type="button" class="icon-btn menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Toggle navigation menu" data-i18n-aria="a11y.menuToggle">
+          <svg class="icon-menu" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+            <line x1="4" y1="9" x2="20" y2="9"></line>
+            <line x1="4" y1="15" x2="20" y2="15"></line>
+          </svg>
+          <svg class="icon-close" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- Hero -->
+    <section class="converter-hero">
+      <div class="container">
+        <div class="converter-hero-top">
+          <div>
+            <p class="mono-label">application / file-converter</p>
+            <h1 class="converter-title" id="cv-title">Universal File Converter</h1>
+            <p class="converter-subtitle" id="cv-subtitle">
+              Convert audio, video, text, code, image, and PDF files locally in your browser. Nothing is uploaded to any server.
+            </p>
+          </div>
+
+          <div class="mode-switch" role="group" aria-label="Input mode">
+            <button type="button" class="mode-btn is-active" data-input-mode="file" id="mode-file-btn">file</button>
+            <button type="button" class="mode-btn" data-input-mode="paste" id="mode-paste-btn">paste text</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Workspace -->
+    <section class="converter-section">
+      <div class="container">
+        <div class="filter-tabs converter-tabs" id="cv-category-tabs" role="tablist" aria-label="Format categories"></div>
+
+        <div class="workspace-grid">
+          <!-- Left: Source Input & Preview -->
+          <div>
+            <div class="dropzone-wrap" id="dropzone-wrap">
+              <span class="frame-label" aria-hidden="true">frame / source_file</span>
+              <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-describedby="dropzone-hint">
+                <span class="handle handle-tl" aria-hidden="true"></span>
+                <span class="handle handle-tr" aria-hidden="true"></span>
+                <span class="handle handle-bl" aria-hidden="true"></span>
+                <span class="handle handle-br" aria-hidden="true"></span>
+
+                <svg class="wireframe-x" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                  <line x1="0" y1="0" x2="100" y2="100"></line>
+                  <line x1="100" y1="0" x2="0" y2="100"></line>
+                </svg>
+
+                <div class="dropzone-inner">
+                  <span class="dropzone-title" id="dropzone-title">Drop a file here or click to browse</span>
+                  <span class="dropzone-hint" id="dropzone-hint">audio · video · text · code · image · pdf</span>
+                </div>
+
+                <input type="file" id="file-input" class="file-input">
+              </div>
+              <div class="frame-meta">
+                <span id="dropzone-meta-left">local / client-side</span>
+                <span id="dropzone-meta-right">no upload</span>
+              </div>
+            </div>
+
+            <div class="paste-box" id="paste-box" hidden>
+              <div class="option-row">
+                <label for="paste-filename" id="paste-filename-label">source name</label>
+                <input type="text" id="paste-filename" value="snippet.txt" style="width: 170px; padding: 4px 8px; background: var(--bg); border: 1px solid var(--border); font-family: var(--font-mono); font-size: 0.74rem;">
+              </div>
+              <textarea id="paste-textarea" class="paste-textarea" placeholder="Paste text, JSON, CSV, Markdown, or source code here..."></textarea>
+            </div>
+
+            <dl class="source-card" id="source-card" hidden>
+              <div class="spec-row">
+                <dt id="spec-name-label">File</dt>
+                <dd id="spec-name">—</dd>
+              </div>
+              <div class="spec-row">
+                <dt id="spec-cat-label">Category</dt>
+                <dd id="spec-cat">—</dd>
+              </div>
+              <div class="spec-row">
+                <dt id="spec-size-label">Size</dt>
+                <dd id="spec-size">—</dd>
+              </div>
+            </dl>
+
+            <div class="preview-box" id="preview-box" hidden></div>
+          </div>
+
+          <!-- Right: Target Selector & Convert -->
+          <div class="panel">
+            <div class="panel-head">
+              <h2 class="panel-title" id="panel-target-title">Output format</h2>
+              <span class="mono-label" id="panel-target-selected">—</span>
+            </div>
+
+            <div class="target-grid" id="target-grid"></div>
+
+            <!-- Image Options -->
+            <div class="option-group" id="image-options" hidden>
+              <div class="option-row">
+                <label for="quality-range" id="quality-label">Quality</label>
+                <span id="quality-value">90%</span>
+              </div>
+              <input type="range" id="quality-range" class="range-input" min="10" max="100" value="90">
+
+              <div class="option-row" style="margin-top: 14px;">
+                <label for="resize-width" id="resize-label">Max width (px, optional)</label>
+                <input type="number" id="resize-width" min="16" max="8000" placeholder="auto" style="width: 96px; padding: 5px 8px; background: var(--bg); border: 1px solid var(--border); font-family: var(--font-mono); font-size: 0.75rem;">
+              </div>
+            </div>
+
+            <!-- JSON Options -->
+            <div class="option-group" id="json-options" hidden>
+              <label class="checkbox-row">
+                <input type="checkbox" id="json-minify">
+                <span id="json-minify-label">Minify JSON output</span>
+              </label>
+            </div>
+
+            <div class="convert-actions">
+              <button type="button" class="btn btn-primary" id="convert-btn" disabled>Convert &amp; download</button>
+              <button type="button" class="btn btn-secondary" id="reset-btn">Reset</button>
+            </div>
+
+            <p class="converter-status" id="converter-status" role="status" aria-live="polite"></p>
+
+            <div class="result-card" id="result-card" hidden>
+              <div class="result-meta">
+                <span id="result-name">—</span>
+                <span id="result-size">—</span>
+              </div>
+              <a id="download-link" class="btn btn-secondary" download>Download file</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Supported Formats Matrix -->
+    <section class="section" id="formats">
+      <div class="container">
+        <div class="split-grid">
+          <div class="section-aside">
+            <h2 class="section-label" id="matrix-heading">Supported formats</h2>
+            <p class="aside-note" id="matrix-note">
+              Outlined formats convert natively inside the browser with no server. Other formats are planned for FFmpeg.wasm or a backend service.
+            </p>
+          </div>
+          <div class="section-body">
+            <div class="matrix-grid" id="matrix-grid"></div>
+            <div class="legend-row">
+              <span class="legend-item">
+                <span class="legend-swatch is-native" aria-hidden="true"></span>
+                <span id="legend-native">native (client-side)</span>
+              </span>
+              <span class="legend-item">
+                <span class="legend-swatch" aria-hidden="true"></span>
+                <span id="legend-planned">planned (requires WASM / backend)</span>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>© <span id="current-year">2026</span> Andrea Zefi</p>
+      <p class="mono-label" data-i18n="footer.builtWith">HTML · CSS · JS · JSON</p>
+      <a href="#top" class="plain-link" data-i18n="footer.backToTop">Top ↑</a>
+    </div>
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/converter.js"></script>
+</body>
+</html>

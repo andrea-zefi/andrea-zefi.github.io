@@ -14,9 +14,13 @@ Minimal bilingual (`EN` / `IT`) front-end portfolio for **Andrea Zefi**, 4th-yea
 ## Files
 
 - `index.html` — Semantic markup and placeholder frames.
+- `file-converter.html` — Universal client-side file converter (`audio`, `video`, `text`, `code`, `image`, `pdf`).
 - `css/styles.css` — Flat hairline design system and themes.
+- `css/converter.css` — Converter workspace styles.
 - `js/data.js` — Bilingual text, skills, and project placeholders.
-- `js/main.js` — Language switch, theme toggle, filters, navigation, and form validation.
+- `js/main.js` — Language switch, theme toggle, dropdown navigation, filters, and form validation.
+- `js/converter.js` — Zero-dependency client-side conversion engine (Canvas, BMP, ICO, WAV, pure-JS PDF, text/code).
+- `img/github-profile.jpeg` — Profile portrait displayed in the hero frame.
 - `assets/favicon.svg` — Minimal monochrome `AZ` favicon.
 
 ## Customize
