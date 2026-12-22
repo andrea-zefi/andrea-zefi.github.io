@@ -138,11 +138,11 @@
                 </svg>
 
                 <div class="dropzone-inner">
-                  <span class="dropzone-title" id="dropzone-title">Drop a file here or click to browse</span>
-                  <span class="dropzone-hint" id="dropzone-hint">audio · video · text · code · image · pdf</span>
+                  <span class="dropzone-title" id="dropzone-title">Drop files here or click to browse</span>
+                  <span class="dropzone-hint" id="dropzone-hint">audio · video · text · code · image · pdf (multi-select for PDF)</span>
                 </div>
 
-                <input type="file" id="file-input" class="file-input">
+                <input type="file" id="file-input" class="file-input" multiple>
               </div>
               <div class="frame-meta">
                 <span id="dropzone-meta-left">local / client-side</span>
@@ -172,6 +172,15 @@
                 <dd id="spec-size">—</dd>
               </div>
             </dl>
+
+            <!-- Multi-file queue (used for combining multiple files into one PDF) -->
+            <div class="queue-box" id="queue-box" hidden>
+              <div class="queue-head">
+                <span class="mono-label" id="queue-title">Selected files (0)</span>
+                <button type="button" class="plain-link queue-add-btn" id="queue-add-btn">+ Add files</button>
+              </div>
+              <ol class="queue-list" id="queue-list"></ol>
+            </div>
 
             <div class="preview-box" id="preview-box" hidden></div>
           </div>
@@ -207,6 +216,35 @@
               </label>
             </div>
 
+            <!-- Audio Extraction Options (audio/video -> wav) -->
+            <div class="option-group" id="audio-options" hidden>
+              <div class="option-row">
+                <label for="audio-sample-rate" id="audio-rate-label">Sample rate</label>
+                <select id="audio-sample-rate" class="select-input">
+                  <option value="original" id="audio-rate-orig">Original</option>
+                  <option value="44100">44100 Hz</option>
+                  <option value="22050">22050 Hz</option>
+                  <option value="16000">16000 Hz</option>
+                </select>
+              </div>
+              <label class="checkbox-row">
+                <input type="checkbox" id="audio-mono">
+                <span id="audio-mono-label">Downmix to mono</span>
+              </label>
+            </div>
+
+            <!-- PDF Merge Options (when multiple files are selected) -->
+            <div class="option-group" id="pdf-options" hidden>
+              <div class="option-row">
+                <label for="pdf-filename" id="pdf-filename-label">PDF file name</label>
+                <input type="text" id="pdf-filename" value="merged.pdf" class="text-mini-input">
+              </div>
+              <label class="checkbox-row">
+                <input type="checkbox" id="pdf-headers" checked>
+                <span id="pdf-headers-label">Include filename headers on text/code pages</span>
+              </label>
+            </div>
+
             <div class="convert-actions">
               <button type="button" class="btn btn-primary" id="convert-btn" disabled>Convert &amp; download</button>
               <button type="button" class="btn btn-secondary" id="reset-btn">Reset</button>
@@ -219,6 +257,7 @@
                 <span id="result-name">—</span>
                 <span id="result-size">—</span>
               </div>
+              <audio id="result-audio" class="preview-audio" controls hidden></audio>
               <a id="download-link" class="btn btn-secondary" download>Download file</a>
             </div>
           </div>

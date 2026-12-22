@@ -155,10 +155,142 @@
 .paste-box[hidden],
 .dropzone-wrap[hidden],
 .source-card[hidden],
+.queue-box[hidden],
 .preview-box[hidden],
 .option-group[hidden],
-.result-card[hidden] {
+.result-card[hidden],
+.preview-audio[hidden] {
   display: none;
+}
+
+/* Multi-file PDF queue */
+.queue-box {
+  margin-top: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.queue-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+}
+
+.queue-add-btn {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+}
+
+.queue-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-height: 280px;
+  overflow-y: auto;
+}
+
+.queue-item {
+  display: grid;
+  grid-template-columns: 28px 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.84rem;
+}
+
+.queue-item:last-child {
+  border-bottom: 0;
+}
+
+.queue-index {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.queue-info {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.queue-name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--text);
+  font-weight: 500;
+}
+
+.queue-meta {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
+
+.queue-actions {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.queue-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+  transition: border-color var(--ease), color var(--ease);
+}
+
+.queue-btn:hover:not(:disabled) {
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+
+.queue-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.queue-tag-skip {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  color: var(--error);
+}
+
+.select-input,
+.text-mini-input {
+  padding: 5px 8px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--text);
+}
+
+.text-mini-input {
+  width: 170px;
+}
+
+.select-input:focus,
+.text-mini-input:focus {
+  outline: none;
+  border-color: var(--border-strong);
+}
+
+.target-btn:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
 }
 
 .paste-textarea {

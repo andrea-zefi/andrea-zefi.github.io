@@ -5,8 +5,10 @@
  *  - Image  -> png, jpg, webp, bmp (true 24-bit), ico (PNG-in-ICO), svg, pdf
  *  - Text   -> txt, md, html, csv, json, pdf, rtf (plain) + extension export
  *  - Code   -> txt, md (fenced), html (readable), json (wrapped), pdf, c, cpp, h, cs, py, js, ts, css, sh, xml, yaml
- *  - Audio  -> wav (16-bit PCM RIFF via Web Audio API decodeAudioData)
- *  - Video  -> png / jpg / webp frame snapshot (captures current/first frame)
+ *  - Multi  -> combine multiple images, text, and code files into a single multi-page PDF
+ *  - Audio  -> wav (16-bit PCM RIFF via Web Audio API, optional resample / mono)
+ *  - Video  -> separate/extract audio track as wav (with inline player, optional resample / mono),
+ *              or capture a frame snapshot as png / jpg / webp
  *
  * Formats that require heavy codecs or binary document parsers (mp3 encoding,
  * mp4, mov, webm, gif encoding, m4a encoding, flac, ogg, aac, docx) are listed
@@ -19,11 +21,11 @@
     en: {
       pageTitle: 'File Converter — Andrea Zefi',
       title: 'Universal File Converter',
-      subtitle: 'Convert audio, video, text, code, image, and PDF files locally in your browser. Nothing is uploaded to any server.',
+      subtitle: 'Convert audio, video, text, code, image, and PDF files locally in your browser. Select multiple files to merge them into a single PDF, or extract audio tracks from videos.',
       modeFile: 'file',
       modePaste: 'paste text',
-      dropTitle: 'Drop a file here or click to browse',
-      dropHint: 'audio · video · text · code · image · pdf',
+      dropTitle: 'Drop files here or click to browse',
+      dropHint: 'audio · video · text · code · image · pdf (multi-select for PDF)',
       metaLeft: 'local / client-side',
       metaRight: 'no upload',
       pasteFilenameLabel: 'source name',
@@ -31,11 +33,24 @@
       specName: 'File',
       specCat: 'Category',
       specSize: 'Size',
+      queueTitle: 'Selected files ({n})',
+      queueAdd: '+ Add files',
+      queueSkip: 'skipped for PDF',
+      queueMoveUp: 'Move up',
+      queueMoveDown: 'Move down',
+      queueRemove: 'Remove file',
       targetTitle: 'Output format',
       qualityLabel: 'Quality',
       resizeLabel: 'Max width (px, optional)',
       jsonMinify: 'Minify JSON output',
+      audioRateLabel: 'Sample rate',
+      audioRateOrig: 'Original',
+      audioMonoLabel: 'Downmix to mono',
+      pdfFilenameLabel: 'PDF file name',
+      pdfHeadersLabel: 'Include filename headers on text/code pages',
       convertBtn: 'Convert & download',
+      mergePdfBtn: 'Merge {n} files into PDF',
+      extractAudioBtn: 'Extract audio (.wav)',
       resetBtn: 'Reset',
       downloadBtn: 'Download file',
       matrixHeading: 'Supported formats',
@@ -45,6 +60,7 @@
       tagNative: 'native',
       tagPlanned: 'planned',
       tagFrame: 'frame',
+      tagAudio: 'extract audio',
       catAll: 'All',
       catAudio: 'Audio',
       catVideo: 'Video',
@@ -52,31 +68,40 @@
       catCode: 'Code',
       catImage: 'Image',
       catGeneral: 'General',
-      noteAudio: 'Decodes browser-supported audio to 16-bit PCM WAV. MP3/AAC/FLAC/OGG/M4A encoding needs FFmpeg.wasm.',
-      noteVideo: 'Exports a video frame as PNG/JPG/WebP. Full MP4/GIF/MOV/WebM/M4A transcoding needs FFmpeg.wasm.',
-      noteText: 'Direct TXT, MD, CSV, HTML, JSON, RTF (plain), and PDF export. Binary DOCX writing needs a library/backend.',
-      noteCode: 'Convert between code extensions, wrap in Markdown/HTML/JSON, or export clean monospace PDF.',
-      noteImage: 'True Canvas conversion to PNG, JPG, WebP, BMP, ICO, SVG wrapper, and PDF. IMAP is not an image format (use BMP/WebP/PNG).',
-      noteGeneral: 'Generate real PDF documents from images, text, or source code with zero external dependencies.',
+      noteAudio: 'Decodes browser-supported audio to 16-bit PCM WAV with optional resampling and mono downmix. MP3/AAC/FLAC/OGG/M4A encoding needs FFmpeg.wasm.',
+      noteVideo: 'Separates audio track to WAV (with inline preview, sample rate, and mono options) or captures a frame as PNG/JPG/WebP. Full MP4/GIF/MOV/WebM/M4A transcoding needs FFmpeg.wasm.',
+      noteText: 'Direct TXT, MD, CSV, HTML, JSON, RTF (plain), and single/multi-file PDF export. Binary DOCX writing needs a library/backend.',
+      noteCode: 'Convert between code extensions, wrap in Markdown/HTML/JSON, or export/merge into a clean monospace PDF.',
+      noteImage: 'True Canvas conversion to PNG, JPG, WebP, BMP, ICO, SVG wrapper, and single/multi-image PDF. IMAP is not an image format (use BMP/WebP/PNG).',
+      noteGeneral: 'Merge multiple images, text, and source code files into one multi-page PDF locally with zero external dependencies.',
       statusReady: 'Ready. Pick an output format and click Convert & download.',
+      statusMultiReady: '{n} files queued. Reorder if needed, then click Merge {n} files into PDF.',
+      statusMultiNone: 'None of the selected files can be merged into PDF. Add images, text, or code files.',
       statusWorking: 'Converting locally...',
+      statusExtractingAudio: 'Decoding and separating audio track from video...',
       statusDone: 'Converted {from} to .{to} successfully.',
-      statusNoInput: 'Choose a file or paste text first.',
+      statusMerged: 'Merged {files} file(s) into {pages} PDF page(s).',
+      statusMergedSkipped: 'Merged {files} file(s) into {pages} PDF page(s) ({skipped} unsupported skipped).',
+      statusAudioDone: 'Separated audio track ({dur}s · {rate} Hz · {ch}) → {name}.',
+      statusAudioFailed: 'No decodable audio track found in this file (silent video or unsupported browser codec).',
+      statusNoInput: 'Choose one or more files, or paste text first.',
       statusNoTarget: 'Select a target output format.',
       statusPlanned: '.{to} encoding requires FFmpeg.wasm or a backend service and is not yet available in this static front end.',
-      statusPdfInput: 'PDF-to-other extraction requires PDF.js / server tooling. You can currently export images, text, and code TO PDF.',
+      statusPdfInput: 'PDF-to-other extraction requires PDF.js / server tooling. You can currently merge images, text, and code TO PDF.',
       statusDocxInput: 'Binary .docx parsing requires a dedicated library (e.g., mammoth.js). Export text/code to .txt, .md, .html, or .pdf instead.',
       statusError: 'Could not convert this file: {msg}',
-      statusFrameInfo: 'Video snapshot: captured a frame at {time}s as .{to}.'
+      statusFrameInfo: 'Video snapshot: captured a frame at {time}s as .{to}.',
+      chMono: 'mono',
+      chStereo: 'stereo'
     },
     it: {
       pageTitle: 'Convertitore File — Andrea Zefi',
       title: 'Convertitore File Universale',
-      subtitle: 'Converti file audio, video, testo, codice, immagini e PDF direttamente nel browser. Nessun file viene caricato su server.',
+      subtitle: 'Converti file audio, video, testo, codice, immagini e PDF nel browser. Seleziona più file per unirli in un unico PDF oppure separa la traccia audio dai video.',
       modeFile: 'file',
       modePaste: 'incolla testo',
-      dropTitle: 'Trascina un file qui o clicca per scegliere',
-      dropHint: 'audio · video · testo · codice · immagini · pdf',
+      dropTitle: 'Trascina i file qui o clicca per scegliere',
+      dropHint: 'audio · video · testo · codice · immagini · pdf (selezione multipla per PDF)',
       metaLeft: 'locale / client-side',
       metaRight: 'nessun upload',
       pasteFilenameLabel: 'nome sorgente',
@@ -84,11 +109,24 @@
       specName: 'File',
       specCat: 'Categoria',
       specSize: 'Dimensione',
+      queueTitle: 'File selezionati ({n})',
+      queueAdd: '+ Aggiungi file',
+      queueSkip: 'escluso dal PDF',
+      queueMoveUp: 'Sposta su',
+      queueMoveDown: 'Sposta giù',
+      queueRemove: 'Rimuovi file',
       targetTitle: 'Formato di output',
       qualityLabel: 'Qualità',
       resizeLabel: 'Larghezza max (px, opzionale)',
       jsonMinify: 'Minimizza output JSON',
+      audioRateLabel: 'Frequenza di campionamento',
+      audioRateOrig: 'Originale',
+      audioMonoLabel: 'Converti in mono',
+      pdfFilenameLabel: 'Nome file PDF',
+      pdfHeadersLabel: 'Mostra intestazione nome file sulle pagine di testo/codice',
       convertBtn: 'Converti e scarica',
+      mergePdfBtn: 'Unisci {n} file in PDF',
+      extractAudioBtn: 'Estrai audio (.wav)',
       resetBtn: 'Azzera',
       downloadBtn: 'Scarica file',
       matrixHeading: 'Formati supportati',
@@ -98,6 +136,7 @@
       tagNative: 'nativo',
       tagPlanned: 'previsto',
       tagFrame: 'frame',
+      tagAudio: 'estrai audio',
       catAll: 'Tutti',
       catAudio: 'Audio',
       catVideo: 'Video',
@@ -105,22 +144,31 @@
       catCode: 'Codice',
       catImage: 'Immagini',
       catGeneral: 'Generale',
-      noteAudio: 'Decodifica audio supportati dal browser in WAV PCM 16-bit. L\'encoding MP3/AAC/FLAC/OGG/M4A richiede FFmpeg.wasm.',
-      noteVideo: 'Esporta un fotogramma video come PNG/JPG/WebP. La transcodifica completa MP4/GIF/MOV/WebM/M4A richiede FFmpeg.wasm.',
-      noteText: 'Esportazione diretta TXT, MD, CSV, HTML, JSON, RTF (testo) e PDF. La scrittura DOCX binaria richiede una libreria/backend.',
-      noteCode: 'Converti tra estensioni di codice, incapsula in Markdown/HTML/JSON o esporta un PDF monospace pulito.',
-      noteImage: 'Conversione reale via Canvas in PNG, JPG, WebP, BMP, ICO, wrapper SVG e PDF. IMAP non è un formato immagine (usa BMP/WebP/PNG).',
-      noteGeneral: 'Genera documenti PDF reali da immagini, testo o codice sorgente senza librerie esterne.',
+      noteAudio: 'Decodifica audio supportati dal browser in WAV PCM 16-bit con ricampionamento e mono opzionali. L\'encoding MP3/AAC/FLAC/OGG/M4A richiede FFmpeg.wasm.',
+      noteVideo: 'Separa la traccia audio in WAV (con player integrato, frequenza e mono) o cattura un frame in PNG/JPG/WebP. La transcodifica MP4/GIF/MOV/WebM/M4A richiede FFmpeg.wasm.',
+      noteText: 'Esportazione diretta TXT, MD, CSV, HTML, JSON, RTF (testo) e PDF singolo o multi-file. La scrittura DOCX binaria richiede una libreria/backend.',
+      noteCode: 'Converti tra estensioni di codice, incapsula in Markdown/HTML/JSON o esporta/unisci in un PDF monospace pulito.',
+      noteImage: 'Conversione reale via Canvas in PNG, JPG, WebP, BMP, ICO, wrapper SVG e PDF singolo o multi-immagine. IMAP non è un formato immagine (usa BMP/WebP/PNG).',
+      noteGeneral: 'Unisci più immagini, testi e file di codice in un unico PDF multi-pagina localmente senza librerie esterne.',
       statusReady: 'Pronto. Scegli un formato di output e premi Converti e scarica.',
+      statusMultiReady: '{n} file in coda. Riordinali se necessario, poi premi Unisci {n} file in PDF.',
+      statusMultiNone: 'Nessuno dei file selezionati può essere unito in PDF. Aggiungi immagini, testo o codice.',
       statusWorking: 'Conversione locale in corso...',
+      statusExtractingAudio: 'Decodifica e separazione della traccia audio dal video...',
       statusDone: 'Convertito {from} in .{to} con successo.',
-      statusNoInput: 'Seleziona un file o incolla del testo prima di continuare.',
+      statusMerged: 'Uniti {files} file in {pages} pagina/e PDF.',
+      statusMergedSkipped: 'Uniti {files} file in {pages} pagina/e PDF ({skipped} non supportati esclusi).',
+      statusAudioDone: 'Traccia audio separata ({dur}s · {rate} Hz · {ch}) → {name}.',
+      statusAudioFailed: 'Nessuna traccia audio decodificabile trovata in questo file (video muto o codec non supportato dal browser).',
+      statusNoInput: 'Seleziona uno o più file oppure incolla del testo prima di continuare.',
       statusNoTarget: 'Seleziona un formato di destinazione.',
       statusPlanned: 'La codifica .{to} richiede FFmpeg.wasm o un backend e non è ancora disponibile in questo front-end statico.',
-      statusPdfInput: 'L\'estrazione da PDF richiede PDF.js / server. Al momento puoi esportare immagini, testo e codice VERSO PDF.',
+      statusPdfInput: 'L\'estrazione da PDF richiede PDF.js / server. Al momento puoi unire immagini, testo e codice VERSO PDF.',
       statusDocxInput: 'La lettura binaria di .docx richiede una libreria dedicata (es. mammoth.js). Usa .txt, .md, .html o .pdf.',
       statusError: 'Impossibile convertire questo file: {msg}',
-      statusFrameInfo: 'Istantanea video: catturato un fotogramma a {time}s in .{to}.'
+      statusFrameInfo: 'Istantanea video: catturato un fotogramma a {time}s in .{to}.',
+      chMono: 'mono',
+      chStereo: 'stereo'
     }
   };
 
@@ -143,10 +191,10 @@
       noteKey: 'noteVideo',
       accepts: ['mp4', 'webm', 'gif', 'mov', 'm4a', 'mkv'],
       targets: [
+        { ext: 'wav', native: true, tagKey: 'tagAudio' },
         { ext: 'png', native: true, tagKey: 'tagFrame' },
         { ext: 'jpg', native: true, tagKey: 'tagFrame' },
         { ext: 'webp', native: true, tagKey: 'tagFrame' },
-        { ext: 'wav', native: true },
         { ext: 'mp4', native: false },
         { ext: 'gif', native: false },
         { ext: 'm4a', native: false },
@@ -218,9 +266,8 @@
     lang: document.documentElement.getAttribute('lang') === 'it' ? 'it' : 'en',
     inputMode: 'file', // 'file' | 'paste'
     activeCategory: 'all',
-    detectedCategory: null,
-    file: null,
-    fileExt: '',
+    files: [], // Queue of selected File objects
+    appendMode: false,
     selectedTarget: null,
     previewUrl: null,
     resultUrl: null
@@ -279,6 +326,12 @@
     return 'text';
   }
 
+  function isPdfMergeable(file) {
+    const cat = detectCategory(file);
+    const ext = getExt(file.name);
+    return cat === 'image' || ((cat === 'text' || cat === 'code') && ext !== 'docx');
+  }
+
   function setStatus(text, kind) {
     dom.status.textContent = text;
     dom.status.className = 'converter-status' + (kind ? ` is-${kind}` : '');
@@ -292,7 +345,7 @@
   }
 
   /* ------------------------------------------------------------------------
-   * Pure-JS Encoders (BMP, ICO, WAV, Minimal PDF 1.4)
+   * Pure-JS Encoders (BMP, ICO, WAV with resample/mono, PDF 1.4 multi-page)
    * ------------------------------------------------------------------------ */
   function canvasToBmpBlob(canvas) {
     const ctx = canvas.getContext('2d');
@@ -304,16 +357,14 @@
     const buffer = new ArrayBuffer(fileSize);
     const view = new DataView(buffer);
 
-    // BMP File Header
-    view.setUint8(0, 0x42); // 'B'
-    view.setUint8(1, 0x4d); // 'M'
+    view.setUint8(0, 0x42);
+    view.setUint8(1, 0x4d);
     view.setUint32(2, fileSize, true);
     view.setUint32(10, 54, true);
 
-    // DIB Header (BITMAPINFOHEADER)
     view.setUint32(14, 40, true);
     view.setInt32(18, width, true);
-    view.setInt32(22, height, true); // positive = bottom-up
+    view.setInt32(22, height, true);
     view.setUint16(26, 1, true);
     view.setUint16(28, 24, true);
     view.setUint32(34, pixelArraySize, true);
@@ -353,12 +404,9 @@
     const buf = new ArrayBuffer(22 + pngBytes.length);
     const view = new DataView(buf);
 
-    // ICONDIR
     view.setUint16(0, 0, true);
-    view.setUint16(2, 1, true); // type: icon
-    view.setUint16(4, 1, true); // count: 1
-
-    // ICONDIRENTRY
+    view.setUint16(2, 1, true);
+    view.setUint16(4, 1, true);
     view.setUint8(6, size >= 256 ? 0 : size);
     view.setUint8(7, size >= 256 ? 0 : size);
     view.setUint8(8, 0);
@@ -391,7 +439,7 @@
     writeStr(8, 'WAVE');
     writeStr(12, 'fmt ');
     view.setUint32(16, 16, true);
-    view.setUint16(20, 1, true); // PCM
+    view.setUint16(20, 1, true);
     view.setUint16(22, numChannels, true);
     view.setUint32(24, sampleRate, true);
     view.setUint32(28, sampleRate * blockAlign, true);
@@ -415,6 +463,59 @@
     return new Blob([buf], { type: 'audio/wav' });
   }
 
+  async function processAudioBuffer(decoded) {
+    const rateOpt = dom.audioSampleRate.value;
+    const wantMono = dom.audioMono.checked;
+    const targetRate = rateOpt === 'original' ? decoded.sampleRate : parseInt(rateOpt, 10);
+    const targetChannels = wantMono ? 1 : Math.min(2, decoded.numberOfChannels);
+
+    if (targetRate === decoded.sampleRate && targetChannels === decoded.numberOfChannels) {
+      return decoded;
+    }
+
+    const OfflineCtx = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+    if (!OfflineCtx) return decoded;
+
+    const frameCount = Math.max(1, Math.ceil(decoded.duration * targetRate));
+    const offline = new OfflineCtx(targetChannels, frameCount, targetRate);
+    const source = offline.createBufferSource();
+    source.buffer = decoded;
+    source.connect(offline.destination);
+    source.start(0);
+    return offline.startRendering();
+  }
+
+  async function extractAudioToWav(file) {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) throw new Error('Web Audio API not supported');
+    const ctx = new AudioCtx();
+    try {
+      const arrayBuf = await file.arrayBuffer();
+      const decoded = await ctx.decodeAudioData(arrayBuf);
+      if (!decoded || decoded.numberOfChannels === 0 || decoded.length === 0) {
+        throw new Error(t('statusAudioFailed'));
+      }
+      const processed = await processAudioBuffer(decoded);
+      const blob = audioBufferToWavBlob(processed);
+      return {
+        blob,
+        duration: processed.duration,
+        sampleRate: processed.sampleRate,
+        channels: processed.numberOfChannels
+      };
+    } catch (err) {
+      if (err && (err.name === 'EncodingError' || /decode/i.test(err.message || ''))) {
+        throw new Error(t('statusAudioFailed'));
+      }
+      throw err;
+    } finally {
+      if (typeof ctx.close === 'function') await ctx.close().catch(() => {});
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+   * Multi-page PDF 1.4 Builder (supports mixed image + text/code pages)
+   * ------------------------------------------------------------------------ */
   function buildPdf(objects) {
     const enc = new TextEncoder();
     const chunks = [];
@@ -445,34 +546,6 @@
     return new Blob(chunks, { type: 'application/pdf' });
   }
 
-  async function canvasToPdfBlob(canvas, quality) {
-    const wPx = canvas.width;
-    const hPx = canvas.height;
-    const jpegBlob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', quality));
-    const jpegBytes = new Uint8Array(await jpegBlob.arrayBuffer());
-
-    // Fit cleanly inside A4 (595 x 842 pt) with 28pt margin
-    const maxW = 539;
-    const maxH = 786;
-    const scale = Math.min(maxW / wPx, maxH / hPx, 1);
-    const drawW = Math.round(wPx * scale);
-    const drawH = Math.round(hPx * scale);
-    const pageW = drawW + 56;
-    const pageH = drawH + 56;
-
-    const content = `q\n${drawW} 0 0 ${drawH} 28 28 cm\n/Im0 Do\nQ\n`;
-    const enc = new TextEncoder();
-    const contentLen = enc.encode(content).length;
-
-    return buildPdf([
-      ['<< /Type /Catalog /Pages 2 0 R >>'],
-      ['<< /Type /Pages /Kids [3 0 R] /Count 1 >>'],
-      [`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageW} ${pageH}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>`],
-      [`<< /Type /XObject /Subtype /Image /Width ${wPx} /Height ${hPx} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpegBytes.length} >>\nstream\n`, jpegBytes, '\nendstream'],
-      [`<< /Length ${contentLen} >>\nstream\n${content}endstream`]
-    ]);
-  }
-
   function escapePdfText(str) {
     return str
       .replace(/[^\x20-\x7E]/g, '?')
@@ -481,10 +554,16 @@
       .replace(/\)/g, '\\)');
   }
 
-  function textToPdfBlob(text) {
+  function wrapTextIntoPages(text, headerLine) {
     const normalized = text.replace(/\r\n/g, '\n').replace(/\t/g, '  ');
     const maxChars = 84;
     const wrapped = [];
+
+    if (headerLine) {
+      wrapped.push(headerLine);
+      wrapped.push('-'.repeat(Math.min(maxChars, headerLine.length)));
+      wrapped.push('');
+    }
 
     normalized.split('\n').forEach((line) => {
       if (line.length === 0) {
@@ -501,31 +580,134 @@
     for (let i = 0; i < Math.max(1, wrapped.length); i += linesPerPage) {
       pages.push(wrapped.slice(i, i + linesPerPage));
     }
+    return pages;
+  }
 
-    // Object numbering: 1=Catalog, 2=Pages, 3=Font, then pairs of (Page, Content)
+  async function buildCombinedPdfFromEntries(entries) {
+    // Object numbering: 1=Catalog, 2=Pages, 3=Font
     const enc = new TextEncoder();
-    const pageObjNums = pages.map((_, idx) => 4 + idx * 2);
     const objects = [
       ['<< /Type /Catalog /Pages 2 0 R >>'],
-      [`<< /Type /Pages /Kids [${pageObjNums.map((n) => `${n} 0 R`).join(' ')}] /Count ${pages.length} >>`],
+      null, // placeholder for Pages object
       ['<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>']
     ];
+    const pageObjNums = [];
 
-    pages.forEach((lines, idx) => {
-      const contentObjNum = 5 + idx * 2;
-      const commands = ['BT', '/F1 9.5 Tf', '13.5 TL', '42 800 Td'];
-      lines.forEach((ln, li) => {
-        if (li > 0) commands.push('T*');
-        commands.push(`(${escapePdfText(ln)}) Tj`);
-      });
-      commands.push('ET');
-      const stream = commands.join('\n') + '\n';
+    for (const entry of entries) {
+      if (entry.type === 'image') {
+        const imgObjNum = objects.length + 1;
+        objects.push([
+          `<< /Type /XObject /Subtype /Image /Width ${entry.width} /Height ${entry.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${entry.jpegBytes.length} >>\nstream\n`,
+          entry.jpegBytes,
+          '\nendstream'
+        ]);
 
-      objects.push([`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents ${contentObjNum} 0 R >>`]);
-      objects.push([`<< /Length ${enc.encode(stream).length} >>\nstream\n${stream}endstream`]);
-    });
+        const maxW = 539;
+        const maxH = 786;
+        const scale = Math.min(maxW / entry.width, maxH / entry.height, 1);
+        const drawW = Math.round(entry.width * scale);
+        const drawH = Math.round(entry.height * scale);
+        const pageW = entries.length === 1 ? drawW + 56 : 595;
+        const pageH = entries.length === 1 ? drawH + 56 : 842;
+        const offsetX = Math.round((pageW - drawW) / 2);
+        const offsetY = Math.round((pageH - drawH) / 2);
 
-    return buildPdf(objects);
+        const content = `q\n${drawW} 0 0 ${drawH} ${offsetX} ${offsetY} cm\n/Im0 Do\nQ\n`;
+        const contentObjNum = objects.length + 1;
+        objects.push([`<< /Length ${enc.encode(content).length} >>\nstream\n${content}endstream`]);
+
+        const pageObjNum = objects.length + 1;
+        objects.push([
+          `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageW} ${pageH}] /Resources << /XObject << /Im0 ${imgObjNum} 0 R >> >> /Contents ${contentObjNum} 0 R >>`
+        ]);
+        pageObjNums.push(pageObjNum);
+      } else if (entry.type === 'text') {
+        const textPages = wrapTextIntoPages(entry.text, entry.header || '');
+        textPages.forEach((lines) => {
+          const commands = ['BT', '/F1 9.5 Tf', '13.5 TL', '42 800 Td'];
+          lines.forEach((ln, li) => {
+            if (li > 0) commands.push('T*');
+            commands.push(`(${escapePdfText(ln)}) Tj`);
+          });
+          commands.push('ET');
+          const stream = commands.join('\n') + '\n';
+
+          const contentObjNum = objects.length + 1;
+          objects.push([`<< /Length ${enc.encode(stream).length} >>\nstream\n${stream}endstream`]);
+
+          const pageObjNum = objects.length + 1;
+          objects.push([
+            `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R >> >> /Contents ${contentObjNum} 0 R >>`
+          ]);
+          pageObjNums.push(pageObjNum);
+        });
+      }
+    }
+
+    objects[1] = [`<< /Type /Pages /Kids [${pageObjNums.map((n) => `${n} 0 R`).join(' ')}] /Count ${pageObjNums.length} >>`];
+    return {
+      blob: buildPdf(objects),
+      pageCount: pageObjNums.length
+    };
+  }
+
+  async function canvasToJpegBytes(canvas, quality) {
+    const flat = document.createElement('canvas');
+    flat.width = canvas.width;
+    flat.height = canvas.height;
+    const ctx = flat.getContext('2d');
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(0, 0, flat.width, flat.height);
+    ctx.drawImage(canvas, 0, 0);
+    const jpegBlob = await new Promise((resolve) => flat.toBlob(resolve, 'image/jpeg', quality));
+    return new Uint8Array(await jpegBlob.arrayBuffer());
+  }
+
+  async function mergeFilesToPdfBlob(files) {
+    const quality = Math.max(0.1, Math.min(1, parseInt(dom.qualityRange.value, 10) / 100));
+    const includeHeaders = dom.pdfHeaders.checked;
+    const entries = [];
+    let includedFiles = 0;
+    let skippedFiles = 0;
+
+    for (const file of files) {
+      if (!isPdfMergeable(file)) {
+        skippedFiles++;
+        continue;
+      }
+      const cat = detectCategory(file);
+      if (cat === 'image') {
+        const canvas = await loadImageToCanvas(file);
+        const jpegBytes = await canvasToJpegBytes(canvas, quality);
+        entries.push({
+          type: 'image',
+          width: canvas.width,
+          height: canvas.height,
+          jpegBytes
+        });
+        includedFiles++;
+      } else {
+        const text = await file.text();
+        entries.push({
+          type: 'text',
+          text,
+          header: includeHeaders && files.length > 1 ? file.name : ''
+        });
+        includedFiles++;
+      }
+    }
+
+    if (!entries.length) {
+      throw new Error(t('statusMultiNone'));
+    }
+
+    const res = await buildCombinedPdfFromEntries(entries);
+    return {
+      blob: res.blob,
+      pageCount: res.pageCount,
+      includedFiles,
+      skippedFiles
+    };
   }
 
   /* ------------------------------------------------------------------------
@@ -614,11 +796,12 @@
     return `<!DOCTYPE html>\n<html lang="${state.lang}">\n<head>\n<meta charset="UTF-8">\n<title>${escapeHtml(title)}</title>\n<style>body{font-family:system-ui,sans-serif;max-width:720px;margin:40px auto;padding:0 20px;line-height:1.6;color:#111}pre{background:#f4f4f4;padding:14px;overflow:auto}code{font-family:ui-monospace,monospace;font-size:.9em}</style>\n</head>\n<body>\n${body}\n</body>\n</html>\n`;
   }
 
-  function convertTextPayload(text, srcName, srcExt, targetExt) {
+  async function convertTextPayload(text, srcName, srcExt, targetExt) {
     const minify = dom.jsonMinify.checked;
 
     if (targetExt === 'pdf') {
-      return textToPdfBlob(text);
+      const res = await buildCombinedPdfFromEntries([{ type: 'text', text, header: '' }]);
+      return res.blob;
     }
 
     if (targetExt === 'txt') {
@@ -715,7 +898,16 @@
 
     if (targetExt === 'bmp') return canvasToBmpBlob(canvas);
     if (targetExt === 'ico') return canvasToIcoBlob(canvas);
-    if (targetExt === 'pdf') return canvasToPdfBlob(canvas, quality);
+    if (targetExt === 'pdf') {
+      const jpegBytes = await canvasToJpegBytes(canvas, quality);
+      const res = await buildCombinedPdfFromEntries([{
+        type: 'image',
+        width: canvas.width,
+        height: canvas.height,
+        jpegBytes
+      }]);
+      return res.blob;
+    }
 
     if (targetExt === 'svg') {
       const dataUrl = canvas.toDataURL('image/png');
@@ -780,22 +972,17 @@
     });
   }
 
-  async function convertAudioToWav(file) {
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    if (!AudioCtx) throw new Error('Web Audio API not supported');
-    const ctx = new AudioCtx();
-    try {
-      const arrayBuf = await file.arrayBuffer();
-      const decoded = await ctx.decodeAudioData(arrayBuf);
-      return audioBufferToWavBlob(decoded);
-    } finally {
-      if (typeof ctx.close === 'function') await ctx.close().catch(() => {});
-    }
-  }
-
   /* ------------------------------------------------------------------------
    * UI Rendering
    * ------------------------------------------------------------------------ */
+  function isMultiMode() {
+    return state.inputMode === 'file' && state.files.length > 1;
+  }
+
+  function getSingleFile() {
+    return state.inputMode === 'file' && state.files.length === 1 ? state.files[0] : null;
+  }
+
   function renderCategoryTabs() {
     const tabs = [{ id: 'all', label: t('catAll') }].concat(
       Object.entries(CATEGORIES).map(([id, cfg]) => ({ id, label: t(cfg.labelKey) }))
@@ -812,13 +999,16 @@
     if (state.inputMode === 'paste') {
       return CATEGORIES.code.targets;
     }
-    if (state.file) {
-      return CATEGORIES[detectCategory(state.file)].targets;
+    if (state.files.length > 1) {
+      // Multi-file merge supports PDF output
+      return [{ ext: 'pdf', native: true }];
+    }
+    if (state.files.length === 1) {
+      return CATEGORIES[detectCategory(state.files[0])].targets;
     }
     if (state.activeCategory !== 'all' && CATEGORIES[state.activeCategory]) {
       return CATEGORIES[state.activeCategory].targets;
     }
-    // Deduplicated overview list
     const seen = new Set();
     const list = [];
     ['image', 'text', 'code', 'audio', 'video', 'general'].forEach((cat) => {
@@ -834,8 +1024,13 @@
 
   function renderTargets() {
     const targets = getVisibleTargets();
-    if (!state.selectedTarget || !targets.some((x) => x.ext === state.selectedTarget)) {
-      const firstNative = targets.find((x) => x.native && x.ext !== state.fileExt) || targets[0];
+    const singleFile = getSingleFile();
+    const singleExt = singleFile ? getExt(singleFile.name) : '';
+
+    if (isMultiMode()) {
+      state.selectedTarget = 'pdf';
+    } else if (!state.selectedTarget || !targets.some((x) => x.ext === state.selectedTarget)) {
+      const firstNative = targets.find((x) => x.native && x.ext !== singleExt) || targets[0];
       state.selectedTarget = firstNative ? firstNative.ext : null;
     }
 
@@ -859,19 +1054,82 @@
 
   function updateOptionsVisibility() {
     const tgt = state.selectedTarget;
-    const isImgOut = state.inputMode === 'file' && (
-      (state.detectedCategory === 'image' && ['jpg', 'webp', 'png', 'bmp', 'ico', 'svg', 'pdf'].includes(tgt)) ||
-      (state.detectedCategory === 'video' && ['jpg', 'webp'].includes(tgt))
+    const single = getSingleFile();
+    const singleCat = single ? detectCategory(single) : null;
+    const multi = isMultiMode();
+
+    const showImageOpts = state.inputMode === 'file' && (
+      (multi && state.files.some((f) => detectCategory(f) === 'image')) ||
+      (singleCat === 'image' && ['jpg', 'webp', 'png', 'bmp', 'ico', 'svg', 'pdf'].includes(tgt)) ||
+      (singleCat === 'video' && ['jpg', 'webp'].includes(tgt))
     );
-    dom.imageOptions.hidden = !isImgOut;
+    const showAudioOpts = state.inputMode === 'file' && !multi && tgt === 'wav' && (singleCat === 'audio' || singleCat === 'video');
+    const showPdfOpts = multi && tgt === 'pdf';
+
+    dom.imageOptions.hidden = !showImageOpts;
+    dom.audioOptions.hidden = !showAudioOpts;
+    dom.pdfOptions.hidden = !showPdfOpts;
     dom.jsonOptions.hidden = tgt !== 'json';
   }
 
   function updateConvertButton() {
+    const multi = isMultiMode();
+    const single = getSingleFile();
+    const singleCat = single ? detectCategory(single) : null;
+
+    if (multi) {
+      const mergeableCount = state.files.filter(isPdfMergeable).length;
+      dom.convertBtn.textContent = t('mergePdfBtn', { n: mergeableCount });
+      dom.convertBtn.disabled = mergeableCount === 0;
+      return;
+    }
+
+    if (singleCat === 'video' && state.selectedTarget === 'wav') {
+      dom.convertBtn.textContent = t('extractAudioBtn');
+    } else {
+      dom.convertBtn.textContent = t('convertBtn');
+    }
+
     const hasInput = state.inputMode === 'paste'
       ? dom.pasteTextarea.value.trim().length > 0
-      : Boolean(state.file);
+      : state.files.length > 0;
     dom.convertBtn.disabled = !(hasInput && state.selectedTarget);
+  }
+
+  function renderQueue() {
+    if (state.inputMode !== 'file' || state.files.length === 0) {
+      dom.queueBox.hidden = true;
+      dom.queueList.innerHTML = '';
+      return;
+    }
+
+    const multi = state.files.length > 1;
+    dom.queueBox.hidden = false;
+    dom.queueTitle.textContent = t('queueTitle', { n: state.files.length });
+
+    dom.queueList.innerHTML = state.files
+      .map((file, idx) => {
+        const cat = detectCategory(file);
+        const ext = getExt(file.name);
+        const num = String(idx + 1).padStart(2, '0');
+        const showSkip = multi && !isPdfMergeable(file);
+        const meta = `${t(CATEGORIES[cat].labelKey)}${ext ? ` (.${ext})` : ''} · ${formatBytes(file.size)}`;
+        return `
+          <li class="queue-item">
+            <span class="queue-index">${num}</span>
+            <div class="queue-info">
+              <span class="queue-name" title="${escapeHtml(file.name)}">${escapeHtml(file.name)}</span>
+              <span class="queue-meta">${escapeHtml(meta)}${showSkip ? ` · <span class="queue-tag-skip">${escapeHtml(t('queueSkip'))}</span>` : ''}</span>
+            </div>
+            <div class="queue-actions">
+              <button type="button" class="queue-btn" data-move="up" data-idx="${idx}" aria-label="${escapeHtml(t('queueMoveUp'))}" ${idx === 0 ? 'disabled' : ''}>↑</button>
+              <button type="button" class="queue-btn" data-move="down" data-idx="${idx}" aria-label="${escapeHtml(t('queueMoveDown'))}" ${idx === state.files.length - 1 ? 'disabled' : ''}>↓</button>
+              <button type="button" class="queue-btn" data-remove="${idx}" aria-label="${escapeHtml(t('queueRemove'))}">×</button>
+            </div>
+          </li>
+        `;
+      })
+      .join('');
   }
 
   function renderMatrix() {
@@ -911,11 +1169,16 @@
     dom.specNameLabel.textContent = t('specName');
     dom.specCatLabel.textContent = t('specCat');
     dom.specSizeLabel.textContent = t('specSize');
+    dom.queueAddBtn.textContent = t('queueAdd');
     dom.panelTargetTitle.textContent = t('targetTitle');
     dom.qualityLabel.textContent = t('qualityLabel');
     dom.resizeLabel.textContent = t('resizeLabel');
     dom.jsonMinifyLabel.textContent = t('jsonMinify');
-    dom.convertBtn.textContent = t('convertBtn');
+    dom.audioRateLabel.textContent = t('audioRateLabel');
+    dom.audioRateOrig.textContent = t('audioRateOrig');
+    dom.audioMonoLabel.textContent = t('audioMonoLabel');
+    dom.pdfFilenameLabel.textContent = t('pdfFilenameLabel');
+    dom.pdfHeadersLabel.textContent = t('pdfHeadersLabel');
     dom.resetBtn.textContent = t('resetBtn');
     dom.downloadLink.textContent = t('downloadBtn');
     dom.matrixHeading.textContent = t('matrixHeading');
@@ -924,6 +1187,7 @@
     dom.legendPlanned.textContent = t('legendPlanned');
 
     renderCategoryTabs();
+    renderQueue();
     renderTargets();
     renderMatrix();
   }
@@ -965,7 +1229,7 @@
       return;
     }
 
-    if ((category === 'text' || category === 'code') && state.fileExt !== 'docx') {
+    if ((category === 'text' || category === 'code') && getExt(file.name) !== 'docx') {
       const slice = await file.slice(0, 4000).text();
       const pre = document.createElement('pre');
       pre.className = 'preview-text';
@@ -978,40 +1242,86 @@
     dom.previewBox.hidden = true;
   }
 
-  function handleSelectedFile(file) {
-    if (!file) return;
+  function syncQueueUi() {
     revokeUrl('resultUrl');
     dom.resultCard.hidden = true;
+    dom.resultAudio.hidden = true;
+    dom.resultAudio.removeAttribute('src');
 
-    state.file = file;
-    state.fileExt = getExt(file.name);
-    state.detectedCategory = detectCategory(file);
-    state.activeCategory = state.detectedCategory;
+    if (state.files.length === 0) {
+      dom.sourceCard.hidden = true;
+      dom.previewBox.hidden = true;
+      dom.previewBox.innerHTML = '';
+      revokeUrl('previewUrl');
+      state.activeCategory = 'all';
+      renderCategoryTabs();
+      renderQueue();
+      renderTargets();
+      setStatus('', '');
+      return;
+    }
 
-    dom.specName.textContent = file.name;
-    dom.specCat.textContent = `${t(CATEGORIES[state.detectedCategory].labelKey)}${state.fileExt ? ` (.${state.fileExt})` : ''}`;
-    dom.specSize.textContent = formatBytes(file.size);
-    dom.sourceCard.hidden = false;
+    if (state.files.length === 1) {
+      const file = state.files[0];
+      const cat = detectCategory(file);
+      const ext = getExt(file.name);
+      state.activeCategory = cat;
+
+      dom.specName.textContent = file.name;
+      dom.specCat.textContent = `${t(CATEGORIES[cat].labelKey)}${ext ? ` (.${ext})` : ''}`;
+      dom.specSize.textContent = formatBytes(file.size);
+      dom.sourceCard.hidden = false;
+
+      renderCategoryTabs();
+      renderQueue();
+      renderTargets();
+      renderPreview(file, cat);
+
+      if (ext === 'pdf') {
+        setStatus(t('statusPdfInput'), '');
+      } else if (ext === 'docx') {
+        setStatus(t('statusDocxInput'), '');
+      } else {
+        setStatus(t('statusReady'), '');
+      }
+      return;
+    }
+
+    // Multiple files queued -> PDF merge view
+    dom.sourceCard.hidden = true;
+    dom.previewBox.hidden = true;
+    dom.previewBox.innerHTML = '';
+    revokeUrl('previewUrl');
+    state.activeCategory = 'general';
 
     renderCategoryTabs();
+    renderQueue();
     renderTargets();
-    renderPreview(file, state.detectedCategory);
 
-    if (state.fileExt === 'pdf') {
-      setStatus(t('statusPdfInput'), '');
-    } else if (state.fileExt === 'docx') {
-      setStatus(t('statusDocxInput'), '');
+    const mergeableCount = state.files.filter(isPdfMergeable).length;
+    if (mergeableCount === 0) {
+      setStatus(t('statusMultiNone'), 'error');
     } else {
-      setStatus(t('statusReady'), '');
+      setStatus(t('statusMultiReady', { n: mergeableCount }), '');
     }
+  }
+
+  function handleSelectedFiles(fileList, append) {
+    const incoming = Array.from(fileList || []);
+    if (!incoming.length) return;
+
+    if (append && state.files.length > 0) {
+      state.files = state.files.concat(incoming);
+    } else {
+      state.files = incoming;
+    }
+    syncQueueUi();
   }
 
   function resetAll() {
     revokeUrl('previewUrl');
     revokeUrl('resultUrl');
-    state.file = null;
-    state.fileExt = '';
-    state.detectedCategory = null;
+    state.files = [];
     state.activeCategory = 'all';
     state.selectedTarget = null;
     dom.fileInput.value = '';
@@ -1020,8 +1330,11 @@
     dom.previewBox.hidden = true;
     dom.previewBox.innerHTML = '';
     dom.resultCard.hidden = true;
+    dom.resultAudio.hidden = true;
+    dom.resultAudio.removeAttribute('src');
     setStatus('', '');
     renderCategoryTabs();
+    renderQueue();
     renderTargets();
   }
 
@@ -1039,7 +1352,7 @@
       return;
     }
 
-    if (state.inputMode === 'file' && !state.file) {
+    if (state.inputMode === 'file' && state.files.length === 0) {
       setStatus(t('statusNoInput'), 'error');
       return;
     }
@@ -1048,48 +1361,72 @@
       return;
     }
 
-    if (state.inputMode === 'file' && state.fileExt === 'pdf') {
+    const single = getSingleFile();
+    const singleExt = single ? getExt(single.name) : '';
+    if (single && singleExt === 'pdf') {
       setStatus(t('statusPdfInput'), 'error');
       return;
     }
-    if (state.inputMode === 'file' && state.fileExt === 'docx') {
+    if (single && singleExt === 'docx') {
       setStatus(t('statusDocxInput'), 'error');
       return;
     }
 
-    setStatus(t('statusWorking'), '');
+    const isAudioExtract = single && (detectCategory(single) === 'video' || detectCategory(single) === 'audio') && targetExt === 'wav';
+    setStatus(isAudioExtract && detectCategory(single) === 'video' ? t('statusExtractingAudio') : t('statusWorking'), '');
     dom.convertBtn.disabled = true;
+    dom.resultAudio.hidden = true;
 
     try {
       let outBlob;
       let outName;
+      let oldSize = 0;
       let customMsg = null;
 
       if (state.inputMode === 'paste') {
-        const srcName = (dom.pasteFilename.value.trim() || 'snippet.txt');
+        const srcName = dom.pasteFilename.value.trim() || 'snippet.txt';
         const srcExt = getExt(srcName) || 'txt';
-        outBlob = convertTextPayload(dom.pasteTextarea.value, srcName, srcExt, targetExt);
+        oldSize = new Blob([dom.pasteTextarea.value]).size;
+        outBlob = await convertTextPayload(dom.pasteTextarea.value, srcName, srcExt, targetExt);
         outName = `${getBaseName(srcName)}.${targetExt}`;
+      } else if (isMultiMode()) {
+        const merged = await mergeFilesToPdfBlob(state.files);
+        outBlob = merged.blob;
+        const rawName = (dom.pdfFilename.value.trim() || 'merged.pdf');
+        outName = rawName.toLowerCase().endsWith('.pdf') ? rawName : `${rawName}.pdf`;
+        oldSize = state.files.reduce((sum, f) => sum + (isPdfMergeable(f) ? f.size : 0), 0);
+        customMsg = merged.skippedFiles > 0
+          ? t('statusMergedSkipped', { files: merged.includedFiles, pages: merged.pageCount, skipped: merged.skippedFiles })
+          : t('statusMerged', { files: merged.includedFiles, pages: merged.pageCount });
       } else {
-        const file = state.file;
+        const file = state.files[0];
         const sourceCat = detectCategory(file);
-        outName = `${getBaseName(file.name)}.${targetExt}`;
+        oldSize = file.size;
 
         if (sourceCat === 'image') {
+          outName = `${getBaseName(file.name)}.${targetExt}`;
           outBlob = await convertImageFile(file, targetExt);
-        } else if (sourceCat === 'audio') {
-          outBlob = await convertAudioToWav(file);
+        } else if (sourceCat === 'audio' || (sourceCat === 'video' && targetExt === 'wav')) {
+          outName = sourceCat === 'video'
+            ? `${getBaseName(file.name)}-audio.wav`
+            : `${getBaseName(file.name)}.wav`;
+          const audioRes = await extractAudioToWav(file);
+          outBlob = audioRes.blob;
+          customMsg = t('statusAudioDone', {
+            dur: audioRes.duration.toFixed(1),
+            rate: audioRes.sampleRate,
+            ch: audioRes.channels === 1 ? t('chMono') : t('chStereo'),
+            name: outName
+          });
         } else if (sourceCat === 'video') {
-          if (targetExt === 'wav') {
-            outBlob = await convertAudioToWav(file);
-          } else {
-            const snap = await captureVideoFrame(file, targetExt);
-            outBlob = snap.blob;
-            customMsg = t('statusFrameInfo', { time: snap.time, to: targetExt });
-          }
+          outName = `${getBaseName(file.name)}.${targetExt}`;
+          const snap = await captureVideoFrame(file, targetExt);
+          outBlob = snap.blob;
+          customMsg = t('statusFrameInfo', { time: snap.time, to: targetExt });
         } else {
+          outName = `${getBaseName(file.name)}.${targetExt}`;
           const text = await file.text();
-          outBlob = convertTextPayload(text, file.name, state.fileExt, targetExt);
+          outBlob = await convertTextPayload(text, file.name, singleExt, targetExt);
         }
       }
 
@@ -1097,15 +1434,17 @@
       state.resultUrl = URL.createObjectURL(outBlob);
 
       dom.resultName.textContent = outName;
-      const oldSize = state.inputMode === 'paste'
-        ? new Blob([dom.pasteTextarea.value]).size
-        : state.file.size;
       dom.resultSize.textContent = `${formatBytes(oldSize)} → ${formatBytes(outBlob.size)}`;
       dom.downloadLink.href = state.resultUrl;
       dom.downloadLink.download = outName;
+
+      if (isAudioExtract) {
+        dom.resultAudio.src = state.resultUrl;
+        dom.resultAudio.hidden = false;
+      }
+
       dom.resultCard.hidden = false;
 
-      // Trigger automatic download
       const a = document.createElement('a');
       a.href = state.resultUrl;
       a.download = outName;
@@ -1115,7 +1454,7 @@
 
       setStatus(
         customMsg || t('statusDone', {
-          from: state.inputMode === 'paste' ? 'text' : (state.fileExt ? `.${state.fileExt}` : 'file'),
+          from: state.inputMode === 'paste' ? 'text' : (singleExt ? `.${singleExt}` : 'file'),
           to: targetExt
         }),
         'success'
@@ -1156,6 +1495,10 @@
     dom.specName = document.getElementById('spec-name');
     dom.specCat = document.getElementById('spec-cat');
     dom.specSize = document.getElementById('spec-size');
+    dom.queueBox = document.getElementById('queue-box');
+    dom.queueTitle = document.getElementById('queue-title');
+    dom.queueAddBtn = document.getElementById('queue-add-btn');
+    dom.queueList = document.getElementById('queue-list');
     dom.previewBox = document.getElementById('preview-box');
     dom.panelTargetTitle = document.getElementById('panel-target-title');
     dom.targetSelected = document.getElementById('panel-target-selected');
@@ -1169,12 +1512,24 @@
     dom.jsonOptions = document.getElementById('json-options');
     dom.jsonMinifyLabel = document.getElementById('json-minify-label');
     dom.jsonMinify = document.getElementById('json-minify');
+    dom.audioOptions = document.getElementById('audio-options');
+    dom.audioRateLabel = document.getElementById('audio-rate-label');
+    dom.audioRateOrig = document.getElementById('audio-rate-orig');
+    dom.audioSampleRate = document.getElementById('audio-sample-rate');
+    dom.audioMonoLabel = document.getElementById('audio-mono-label');
+    dom.audioMono = document.getElementById('audio-mono');
+    dom.pdfOptions = document.getElementById('pdf-options');
+    dom.pdfFilenameLabel = document.getElementById('pdf-filename-label');
+    dom.pdfFilename = document.getElementById('pdf-filename');
+    dom.pdfHeadersLabel = document.getElementById('pdf-headers-label');
+    dom.pdfHeaders = document.getElementById('pdf-headers');
     dom.convertBtn = document.getElementById('convert-btn');
     dom.resetBtn = document.getElementById('reset-btn');
     dom.status = document.getElementById('converter-status');
     dom.resultCard = document.getElementById('result-card');
     dom.resultName = document.getElementById('result-name');
     dom.resultSize = document.getElementById('result-size');
+    dom.resultAudio = document.getElementById('result-audio');
     dom.downloadLink = document.getElementById('download-link');
     dom.matrixHeading = document.getElementById('matrix-heading');
     dom.matrixNote = document.getElementById('matrix-note');
@@ -1182,13 +1537,11 @@
     dom.legendNative = document.getElementById('legend-native');
     dom.legendPlanned = document.getElementById('legend-planned');
 
-    // Sync with language switcher in main.js
     document.addEventListener('az:langchange', (event) => {
       state.lang = event.detail && event.detail.lang === 'it' ? 'it' : 'en';
       applyTexts();
     });
 
-    // Input mode switch (file vs paste)
     [dom.modeFileBtn, dom.modePasteBtn].forEach((btn) => {
       btn.addEventListener('click', () => {
         const mode = btn.getAttribute('data-input-mode');
@@ -1199,12 +1552,11 @@
         dom.pasteBox.hidden = mode !== 'paste';
         if (mode === 'paste') {
           dom.sourceCard.hidden = true;
+          dom.queueBox.hidden = true;
           dom.previewBox.hidden = true;
-          state.detectedCategory = null;
-        } else if (state.file) {
-          state.detectedCategory = detectCategory(state.file);
-          dom.sourceCard.hidden = false;
-          renderPreview(state.file, state.detectedCategory);
+        } else {
+          syncQueueUi();
+          return;
         }
         renderTargets();
       });
@@ -1212,7 +1564,6 @@
 
     dom.pasteTextarea.addEventListener('input', updateConvertButton);
 
-    // Category tabs (browsing formats when no file is selected, or resetting file category view)
     dom.tabs.addEventListener('click', (event) => {
       const btn = event.target.closest('.filter-tab');
       if (!btn) return;
@@ -1222,15 +1573,25 @@
     });
 
     // Dropzone click / keyboard / drag
-    dom.dropzone.addEventListener('click', () => dom.fileInput.click());
+    dom.dropzone.addEventListener('click', () => {
+      state.appendMode = false;
+      dom.fileInput.click();
+    });
     dom.dropzone.addEventListener('keydown', (event) => {
       if (event.key === 'Enter' || event.key === ' ') {
         event.preventDefault();
+        state.appendMode = false;
         dom.fileInput.click();
       }
     });
+    dom.queueAddBtn.addEventListener('click', () => {
+      state.appendMode = true;
+      dom.fileInput.click();
+    });
     dom.fileInput.addEventListener('change', (event) => {
-      handleSelectedFile(event.target.files[0]);
+      handleSelectedFiles(event.target.files, state.appendMode);
+      dom.fileInput.value = '';
+      state.appendMode = false;
     });
 
     ['dragenter', 'dragover'].forEach((type) => {
@@ -1246,8 +1607,34 @@
       });
     });
     dom.dropzone.addEventListener('drop', (event) => {
-      const file = event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files[0];
-      if (file) handleSelectedFile(file);
+      const files = event.dataTransfer && event.dataTransfer.files;
+      if (files && files.length) {
+        // Append when dropping onto an existing PDF queue; otherwise replace cleanly
+        handleSelectedFiles(files, state.files.length > 0 && state.selectedTarget === 'pdf');
+      }
+    });
+
+    // Queue reorder & remove
+    dom.queueList.addEventListener('click', (event) => {
+      const removeBtn = event.target.closest('[data-remove]');
+      if (removeBtn) {
+        const idx = parseInt(removeBtn.getAttribute('data-remove'), 10);
+        state.files.splice(idx, 1);
+        syncQueueUi();
+        return;
+      }
+      const moveBtn = event.target.closest('[data-move]');
+      if (moveBtn) {
+        const idx = parseInt(moveBtn.getAttribute('data-idx'), 10);
+        const dir = moveBtn.getAttribute('data-move') === 'up' ? -1 : 1;
+        const swap = idx + dir;
+        if (swap >= 0 && swap < state.files.length) {
+          const tmp = state.files[idx];
+          state.files[idx] = state.files[swap];
+          state.files[swap] = tmp;
+          renderQueue();
+        }
+      }
     });
 
     // Target selection
@@ -1258,7 +1645,7 @@
       renderTargets();
       if (btn.getAttribute('data-native') === 'false') {
         setStatus(t('statusPlanned', { to: state.selectedTarget }), '');
-      } else if (state.file || dom.pasteTextarea.value.trim()) {
+      } else if (state.files.length > 0 || dom.pasteTextarea.value.trim()) {
         setStatus(t('statusReady'), '');
       }
     });
