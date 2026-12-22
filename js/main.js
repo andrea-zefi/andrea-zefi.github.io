@@ -126,10 +126,10 @@
       : DATA.skills.filter((item) => item.category === state.skillFilter);
 
     grid.innerHTML = items
-      .map((skill) => {
+      .map((skill, idx) => {
         const desc = skill.desc[state.lang] || skill.desc.en;
         return `
-          <article class="skill-cell">
+          <article class="skill-cell is-anim-in" style="animation-delay: ${idx * 35}ms">
             <div class="skill-head">
               <h3 class="skill-name">${escapeHtml(skill.name)}</h3>
               <span class="skill-cat">${escapeHtml(getCategoryLabel(skill.category))}</span>
@@ -161,8 +161,49 @@
   }
 
   /* ------------------------------------------------------------------------
-   * 4. Projects (Figma Wireframe Placeholders)
+   * 4. Projects (Figma Wireframe Placeholders + Live Mini-UI Preview)
    * ------------------------------------------------------------------------ */
+  function buildConverterMiniPreview() {
+    return `
+      <div class="mini-cv" aria-hidden="true">
+        <div class="mini-cv-bar">
+          <span class="mini-cv-brand"></span>
+          <div class="mini-cv-links">
+            <span></span><span></span><span></span>
+          </div>
+          <span class="mini-cv-toggle"></span>
+        </div>
+        <div class="mini-cv-tabs">
+          <span class="is-on"></span><span></span><span></span><span></span><span></span>
+        </div>
+        <div class="mini-cv-body">
+          <div class="mini-cv-drop">
+            <span class="mini-handle tl"></span>
+            <span class="mini-handle tr"></span>
+            <span class="mini-handle bl"></span>
+            <span class="mini-handle br"></span>
+            <svg class="wireframe-x" viewBox="0 0 100 100" preserveAspectRatio="none">
+              <line x1="0" y1="0" x2="100" y2="100"></line>
+              <line x1="100" y1="0" x2="0" y2="100"></line>
+            </svg>
+            <span class="mini-cv-pill">drop files</span>
+          </div>
+          <div class="mini-cv-panel">
+            <div class="mini-cv-grid">
+              <span>.png</span>
+              <span>.jpg</span>
+              <span class="is-on">.pdf</span>
+              <span>.wav</span>
+              <span>.txt</span>
+              <span>.json</span>
+            </div>
+            <div class="mini-cv-btn">convert</div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
   function renderProjects() {
     const grid = document.getElementById('projects-grid');
     if (!grid) return;
@@ -170,35 +211,47 @@
     const placeholderTag = t('projects.placeholderTag');
     const liveTag = t('projects.statusLive');
     const repoLink = t('projects.repoLink');
+    const openLink = t('projects.openLink');
 
     grid.innerHTML = DATA.projects
-      .map((project) => {
+      .map((project, idx) => {
         const title = project.title[state.lang] || project.title.en;
         const desc = project.desc[state.lang] || project.desc.en;
-        const status = project.status === 'live' ? liveTag : placeholderTag;
+        const isLive = project.status === 'live';
+        const status = isLive ? liveTag : placeholderTag;
+        const linkLabel = project.internal ? openLink : repoLink;
+        const targetAttrs = project.internal ? '' : ' target="_blank" rel="noopener noreferrer"';
+
+        const previewHtml = project.previewType === 'converter'
+          ? buildConverterMiniPreview()
+          : `
+            <svg class="wireframe-x" viewBox="0 0 100 100" preserveAspectRatio="none">
+              <line x1="0" y1="0" x2="100" y2="100"></line>
+              <line x1="100" y1="0" x2="0" y2="100"></line>
+            </svg>
+            <span class="placeholder-caption">${escapeHtml(project.previewLabel)}</span>
+          `;
 
         return `
-          <article class="project-card">
-            <div class="placeholder-box project-thumb" aria-hidden="true">
-              <svg class="wireframe-x" viewBox="0 0 100 100" preserveAspectRatio="none">
-                <line x1="0" y1="0" x2="100" y2="100"></line>
-                <line x1="100" y1="0" x2="0" y2="100"></line>
-              </svg>
-              <span class="placeholder-caption">${escapeHtml(project.previewLabel)}</span>
-            </div>
+          <article class="project-card${isLive ? ' is-live' : ''} reveal" style="--reveal-delay: ${idx * 70}ms">
+            <a href="${escapeHtml(project.url)}"${targetAttrs} class="placeholder-box project-thumb${project.previewType === 'converter' ? ' has-mini-ui' : ''}" aria-label="${escapeHtml(title)}">
+              ${previewHtml}
+            </a>
             <div class="project-head">
               <h3 class="project-title">${escapeHtml(title)}</h3>
-              <span class="project-slot">${escapeHtml(status)}</span>
+              <span class="project-slot${isLive ? ' is-live' : ''}">${escapeHtml(status)}</span>
             </div>
             <p class="project-desc">${escapeHtml(desc)}</p>
             <div class="project-meta">
               <span class="project-stack">${escapeHtml(project.stack)}</span>
-              <a href="${escapeHtml(project.url)}" target="_blank" rel="noopener noreferrer" class="project-link">${escapeHtml(repoLink)}</a>
+              <a href="${escapeHtml(project.url)}"${targetAttrs} class="project-link">${escapeHtml(linkLabel)}</a>
             </div>
           </article>
         `;
       })
       .join('');
+
+    observeReveals(grid.querySelectorAll('.reveal'));
   }
 
   /* ------------------------------------------------------------------------
@@ -321,6 +374,110 @@
   }
 
   /* ------------------------------------------------------------------------
+   * 7. Smooth Motion: Scroll Progress, Section Reveals & Page Transitions
+   * ------------------------------------------------------------------------ */
+  let revealObserver = null;
+
+  function prefersReducedMotion() {
+    return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }
+
+  function observeReveals(nodes) {
+    if (!nodes || !nodes.length) return;
+    if (prefersReducedMotion() || !('IntersectionObserver' in window)) {
+      nodes.forEach((el) => el.classList.add('is-visible'));
+      return;
+    }
+    if (!revealObserver) {
+      revealObserver = new IntersectionObserver(
+        (entries, obs) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible');
+              obs.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.08, rootMargin: '0px 0px -24px 0px' }
+      );
+    }
+    nodes.forEach((el) => revealObserver.observe(el));
+  }
+
+  function initScrollProgress() {
+    const bar = document.createElement('div');
+    bar.className = 'scroll-progress';
+    bar.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(bar);
+
+    let ticking = false;
+    const update = () => {
+      const scrollTop = window.scrollY || document.documentElement.scrollTop;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const progress = docHeight > 0 ? Math.min(1, Math.max(0, scrollTop / docHeight)) : 0;
+      bar.style.transform = `scaleX(${progress})`;
+      ticking = false;
+    };
+
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (!ticking) {
+          ticking = true;
+          window.requestAnimationFrame(update);
+        }
+      },
+      { passive: true }
+    );
+    update();
+  }
+
+  function initPageTransitions() {
+    if (prefersReducedMotion()) return;
+
+    window.addEventListener('pageshow', () => {
+      document.body.classList.remove('is-leaving');
+    });
+
+    document.addEventListener('click', (event) => {
+      const link = event.target.closest('a[href]');
+      if (!link) return;
+      if (link.hasAttribute('download') || link.target === '_blank') return;
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+
+      const href = link.getAttribute('href');
+      if (!href || href.startsWith('#') || href.startsWith('mailto:') || href.startsWith('http://') || href.startsWith('https://')) {
+        return;
+      }
+
+      // Fade out gently before navigating between local HTML pages
+      let targetUrl;
+      try {
+        targetUrl = new URL(href, window.location.href);
+      } catch (e) {
+        return;
+      }
+      if (targetUrl.origin !== window.location.origin) return;
+      if (targetUrl.pathname === window.location.pathname && targetUrl.hash) return;
+
+      event.preventDefault();
+      document.body.classList.add('is-leaving');
+      window.setTimeout(() => {
+        window.location.href = targetUrl.href;
+      }, 160);
+    });
+  }
+
+  function initMotion() {
+    document.querySelectorAll('main .section, .hero-copy, .hero-frame, .converter-hero, .converter-section').forEach((el) => {
+      el.classList.add('reveal');
+    });
+    observeReveals(document.querySelectorAll('.reveal'));
+    initScrollProgress();
+    initPageTransitions();
+  }
+
+  /* ------------------------------------------------------------------------
    * Boot
    * ------------------------------------------------------------------------ */
   function init() {
@@ -336,6 +493,7 @@
     initNavigation();
     initContactForm();
     applyTranslations();
+    initMotion();
   }
 
   if (document.readyState === 'loading') {

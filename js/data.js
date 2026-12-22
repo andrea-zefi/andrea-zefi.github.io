@@ -68,12 +68,13 @@ window.PORTFOLIO_DATA = {
       },
       projects: {
         title: "Projects",
-        subtitle: "Placeholder slots ready for upcoming repositories.",
+        subtitle: "Built tools and placeholder slots ready for upcoming repositories.",
         viewGithub: "GitHub profile ↗",
         placeholderTag: "placeholder",
         statusLive: "live",
         repoLink: "GitHub ↗",
-        note: "Starter placeholders — replace titles, descriptions, images, and links in js/data.js as projects are published."
+        openLink: "Open app →",
+        note: "Click File Converter to try it locally in your browser. Update the remaining entries in js/data.js as new repositories are published."
       },
       education: {
         title: "Education",
@@ -163,12 +164,13 @@ window.PORTFOLIO_DATA = {
       },
       projects: {
         title: "Progetti",
-        subtitle: "Spazi segnaposto pronti per i prossimi repository.",
+        subtitle: "Strumenti realizzati e spazi segnaposto pronti per i prossimi repository.",
         viewGithub: "Profilo GitHub ↗",
         placeholderTag: "placeholder",
         statusLive: "online",
         repoLink: "GitHub ↗",
-        note: "Schede segnaposto — sostituisci titoli, descrizioni, immagini e link in js/data.js quando pubblichi nuovi progetti."
+        openLink: "Apri app →",
+        note: "Clicca Convertitore File per provarlo direttamente nel browser. Aggiorna le altre schede in js/data.js quando pubblichi nuovi repository."
       },
       education: {
         title: "Percorso",
@@ -277,24 +279,26 @@ window.PORTFOLIO_DATA = {
   ],
 
   /**
-   * Placeholder project slots — swap with real repositories later.
-   * Set status: "live" to display the live label instead of placeholder.
+   * Projects list — set previewType: "converter" for a live mini-UI wireframe preview.
+   * Set internal: true for local pages on this site (opens in the same tab).
    */
   projects: [
     {
       id: "01",
-      previewLabel: "project_01.png",
+      previewLabel: "file-converter.html",
+      previewType: "converter",
       title: {
-        en: "Project Title 01",
-        it: "Titolo Progetto 01"
+        en: "Universal File Converter",
+        it: "Convertitore File Universale"
       },
       desc: {
-        en: "Reserved for a C or Python project — CLI tool, data structure, or coursework.",
-        it: "Spazio per un progetto in C o Python — tool CLI, struttura dati o esercizio."
+        en: "Client-side converter for images, text, code, audio, video, and multi-file PDF merging — plus video-to-audio extraction.",
+        it: "Convertitore lato client per immagini, testo, codice, audio, video e unione multi-file in PDF — con estrazione audio dai video."
       },
-      stack: "C · Python",
-      status: "placeholder",
-      url: "https://github.com/andrea-zefi"
+      stack: "HTML · CSS · JS · Canvas · Web Audio",
+      status: "live",
+      url: "file-converter.html",
+      internal: true
     },
     {
       id: "02",
@@ -304,10 +308,10 @@ window.PORTFOLIO_DATA = {
         it: "Titolo Progetto 02"
       },
       desc: {
-        en: "Reserved for a C# application using object-oriented design and JSON data.",
-        it: "Spazio per un'applicazione C# orientata agli oggetti con dati in JSON."
+        en: "Reserved for a C or Python project — CLI tool, data structure, or coursework.",
+        it: "Spazio per un progetto in C o Python — tool CLI, struttura dati o esercizio."
       },
-      stack: "C# · JSON",
+      stack: "C · Python",
       status: "placeholder",
       url: "https://github.com/andrea-zefi"
     },
@@ -319,10 +323,10 @@ window.PORTFOLIO_DATA = {
         it: "Titolo Progetto 03"
       },
       desc: {
-        en: "Reserved for a minimal web project built with HTML, CSS, JavaScript, and Bash.",
-        it: "Spazio per un progetto web realizzato con HTML, CSS, JavaScript e Bash."
+        en: "Reserved for a C# application using object-oriented design and JSON data.",
+        it: "Spazio per un'applicazione C# orientata agli oggetti con dati in JSON."
       },
-      stack: "HTML · CSS · JS · bash",
+      stack: "C# · JSON",
       status: "placeholder",
       url: "https://github.com/andrea-zefi"
     }
