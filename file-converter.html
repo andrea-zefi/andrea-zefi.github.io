@@ -122,10 +122,18 @@
         <div class="filter-tabs converter-tabs" id="cv-category-tabs" role="tablist" aria-label="Format categories"></div>
 
         <div class="workspace-grid">
-          <!-- Left: Source Input & Preview -->
+          <!-- Left: Source Input & Visual Preview / Multi-file Queue -->
           <div>
             <div class="dropzone-wrap" id="dropzone-wrap">
-              <span class="frame-label" aria-hidden="true">frame / source_file</span>
+              <div class="step-head">
+                <span class="frame-label" id="step-source-label">01 / source_file</span>
+                <div class="dropzone-toolbar" id="dropzone-toolbar" hidden>
+                  <button type="button" class="toolbar-btn" id="queue-add-btn">+ Add files</button>
+                  <button type="button" class="toolbar-btn" id="dropzone-replace-btn">Replace</button>
+                  <button type="button" class="toolbar-btn is-danger" id="dropzone-clear-btn">Clear</button>
+                </div>
+              </div>
+
               <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-describedby="dropzone-hint">
                 <span class="handle handle-tl" aria-hidden="true"></span>
                 <span class="handle handle-tr" aria-hidden="true"></span>
@@ -137,13 +145,34 @@
                   <line x1="100" y1="0" x2="0" y2="100"></line>
                 </svg>
 
-                <div class="dropzone-inner">
+                <!-- Empty state -->
+                <div class="dropzone-inner" id="dropzone-empty">
+                  <span class="dropzone-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                      <polyline points="17 8 12 3 7 8"></polyline>
+                      <line x1="12" y1="3" x2="12" y2="15"></line>
+                    </svg>
+                  </span>
                   <span class="dropzone-title" id="dropzone-title">Drop files here or click to browse</span>
                   <span class="dropzone-hint" id="dropzone-hint">audio · video · text · code · image · pdf (multi-select for PDF)</span>
                 </div>
 
+                <!-- Loaded state: single file preview OR multi-file visual grid -->
+                <div class="dropzone-stage" id="dropzone-stage" hidden>
+                  <div class="stage-single" id="stage-single" hidden></div>
+                  <div class="stage-multi" id="stage-multi" hidden>
+                    <div class="stage-multi-bar">
+                      <span class="mono-label" id="queue-title">Selected files (0)</span>
+                      <span class="stage-reorder-hint" id="queue-reorder-hint">Drag cards or use arrows to reorder</span>
+                    </div>
+                    <ol class="visual-queue-grid" id="queue-list"></ol>
+                  </div>
+                </div>
+
                 <input type="file" id="file-input" class="file-input" multiple>
               </div>
+
               <div class="frame-meta">
                 <span id="dropzone-meta-left">local / client-side</span>
                 <span id="dropzone-meta-right">no upload</span>
@@ -153,46 +182,29 @@
             <div class="paste-box" id="paste-box" hidden>
               <div class="option-row">
                 <label for="paste-filename" id="paste-filename-label">source name</label>
-                <input type="text" id="paste-filename" value="snippet.txt" style="width: 170px; padding: 4px 8px; background: var(--bg); border: 1px solid var(--border); font-family: var(--font-mono); font-size: 0.74rem;">
+                <input type="text" id="paste-filename" value="snippet.txt" class="text-mini-input">
               </div>
               <textarea id="paste-textarea" class="paste-textarea" placeholder="Paste text, JSON, CSV, Markdown, or source code here..."></textarea>
             </div>
-
-            <dl class="source-card" id="source-card" hidden>
-              <div class="spec-row">
-                <dt id="spec-name-label">File</dt>
-                <dd id="spec-name">—</dd>
-              </div>
-              <div class="spec-row">
-                <dt id="spec-cat-label">Category</dt>
-                <dd id="spec-cat">—</dd>
-              </div>
-              <div class="spec-row">
-                <dt id="spec-size-label">Size</dt>
-                <dd id="spec-size">—</dd>
-              </div>
-            </dl>
-
-            <!-- Multi-file queue (used for combining multiple files into one PDF) -->
-            <div class="queue-box" id="queue-box" hidden>
-              <div class="queue-head">
-                <span class="mono-label" id="queue-title">Selected files (0)</span>
-                <button type="button" class="plain-link queue-add-btn" id="queue-add-btn">+ Add files</button>
-              </div>
-              <ol class="queue-list" id="queue-list"></ol>
-            </div>
-
-            <div class="preview-box" id="preview-box" hidden></div>
           </div>
 
           <!-- Right: Target Selector & Convert -->
           <div class="panel">
             <div class="panel-head">
-              <h2 class="panel-title" id="panel-target-title">Output format</h2>
-              <span class="mono-label" id="panel-target-selected">—</span>
+              <div>
+                <span class="frame-label" id="step-output-label">02 / output</span>
+                <h2 class="panel-title" id="panel-target-title">Output format</h2>
+              </div>
+              <span class="mono-label target-badge" id="panel-target-selected">—</span>
             </div>
 
             <div class="target-grid" id="target-grid"></div>
+
+            <!-- Helpful callout when single file + PDF selected -->
+            <div class="pdf-merge-callout" id="pdf-merge-callout" hidden>
+              <span id="pdf-callout-text">Want to combine multiple files into this PDF?</span>
+              <button type="button" class="toolbar-btn" id="pdf-callout-add-btn">+ Add more files</button>
+            </div>
 
             <!-- Image Options -->
             <div class="option-group" id="image-options" hidden>
@@ -204,7 +216,7 @@
 
               <div class="option-row" style="margin-top: 14px;">
                 <label for="resize-width" id="resize-label">Max width (px, optional)</label>
-                <input type="number" id="resize-width" min="16" max="8000" placeholder="auto" style="width: 96px; padding: 5px 8px; background: var(--bg); border: 1px solid var(--border); font-family: var(--font-mono); font-size: 0.75rem;">
+                <input type="number" id="resize-width" min="16" max="8000" placeholder="auto" class="text-mini-input" style="width: 96px;">
               </div>
             </div>
 

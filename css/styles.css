@@ -9,6 +9,10 @@
 
   --container: 1080px;
   --header-h: 60px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.04);
+  --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.09);
   --ease: 180ms cubic-bezier(0.22, 1, 0.36, 1);
   --ease-slow: 480ms cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -180,7 +184,9 @@ button {
   top: 0;
   z-index: 100;
   height: var(--header-h);
-  background: var(--bg);
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--border);
 }
 
@@ -208,6 +214,7 @@ button {
 .nav-link {
   font-size: 0.87rem;
   color: var(--text-secondary);
+  white-space: nowrap;
   transition: color var(--ease);
 }
 
@@ -239,10 +246,12 @@ button {
   position: absolute;
   top: calc(100% + 14px);
   right: 0;
-  min-width: 210px;
+  min-width: 220px;
   background: var(--surface);
   border: 1px solid var(--border);
-  padding: 4px;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  padding: 5px;
   z-index: 120;
   opacity: 0;
   visibility: hidden;
@@ -264,6 +273,7 @@ button {
   justify-content: space-between;
   gap: 12px;
   padding: 9px 12px;
+  border-radius: var(--radius-sm);
   font-size: 0.86rem;
   color: var(--text-secondary);
   transition: background-color var(--ease), color var(--ease);
@@ -320,16 +330,22 @@ button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 30px;
-  height: 30px;
+  width: 34px;
+  height: 34px;
   border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
   color: var(--text-secondary);
-  transition: color var(--ease), border-color var(--ease);
+  transition: color var(--ease), border-color var(--ease), background-color var(--ease), transform var(--ease);
 }
 
 .icon-btn:hover {
   color: var(--text);
   border-color: var(--border-strong);
+}
+
+.icon-btn:active {
+  transform: translateY(1px);
 }
 
 [data-theme="dark"] .icon-moon,
@@ -360,11 +376,17 @@ button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 8px;
   padding: 10px 18px;
   font-size: 0.88rem;
   font-weight: 500;
   border: 1px solid transparent;
-  transition: background-color var(--ease), border-color var(--ease), color var(--ease);
+  border-radius: var(--radius-sm);
+  transition: background-color var(--ease), border-color var(--ease), color var(--ease), transform var(--ease), box-shadow var(--ease);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
 }
 
 .btn-primary {
@@ -373,18 +395,19 @@ button {
   border-color: var(--btn-bg);
 }
 
-.btn-primary:hover {
+.btn-primary:hover:not(:disabled) {
   background: var(--btn-hover);
   border-color: var(--btn-hover);
+  box-shadow: var(--shadow-sm);
 }
 
 .btn-secondary {
-  background: transparent;
+  background: var(--surface);
   color: var(--text);
   border-color: var(--border);
 }
 
-.btn-secondary:hover {
+.btn-secondary:hover:not(:disabled) {
   border-color: var(--border-strong);
 }
 
@@ -721,12 +744,14 @@ button {
   aspect-ratio: 16 / 10;
   margin-bottom: 14px;
   display: flex;
-  transition: border-color var(--ease), transform var(--ease);
+  border-radius: var(--radius-md);
+  transition: border-color var(--ease), transform var(--ease), box-shadow var(--ease);
 }
 
 .project-card:hover .project-thumb {
   border-color: var(--border-strong);
   transform: translateY(-2px);
+  box-shadow: var(--shadow-sm);
 }
 
 .project-thumb.has-mini-ui {
@@ -1037,9 +1062,10 @@ button {
   padding: 10px 12px;
   background: var(--surface);
   border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
   font-size: 0.9rem;
   color: var(--text);
-  transition: border-color var(--ease);
+  transition: border-color var(--ease), box-shadow var(--ease);
 }
 
 .field textarea {
@@ -1055,7 +1081,8 @@ button {
 .field input:focus,
 .field textarea:focus {
   outline: none;
-  border-color: var(--border-strong);
+  border-color: var(--selection);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--selection) 16%, transparent);
 }
 
 .form-footer {
@@ -1126,11 +1153,7 @@ button {
   }
 }
 
-@media (max-width: 680px) {
-  .container {
-    padding: 0 20px;
-  }
-
+@media (max-width: 860px) {
   .site-nav {
     position: fixed;
     top: var(--header-h);
@@ -1141,6 +1164,7 @@ button {
     gap: 0;
     background: var(--bg);
     border-bottom: 1px solid var(--border);
+    box-shadow: var(--shadow-md);
     display: none;
   }
 
@@ -1163,6 +1187,8 @@ button {
     position: static;
     border: 0;
     border-top: 1px solid var(--border);
+    border-radius: 0;
+    box-shadow: none;
     background: var(--surface);
     padding: 0;
     display: none;
@@ -1178,6 +1204,7 @@ button {
 
   .dropdown-item {
     padding: 12px 20px 12px 32px;
+    border-radius: 0;
     border-bottom: 1px solid var(--border);
   }
 
@@ -1187,6 +1214,12 @@ button {
 
   .menu-toggle {
     display: inline-flex;
+  }
+}
+
+@media (max-width: 680px) {
+  .container {
+    padding: 0 20px;
   }
 
   .hero {

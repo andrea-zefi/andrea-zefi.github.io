@@ -35,10 +35,18 @@
       specSize: 'Size',
       queueTitle: 'Selected files ({n})',
       queueAdd: '+ Add files',
+      queueAddTile: 'Add more files',
+      queueReorderHint: 'Drag cards or use arrows to reorder',
       queueSkip: 'skipped for PDF',
-      queueMoveUp: 'Move up',
-      queueMoveDown: 'Move down',
+      queueMoveUp: 'Move earlier',
+      queueMoveDown: 'Move later',
       queueRemove: 'Remove file',
+      replaceBtn: 'Replace',
+      clearBtn: 'Clear',
+      stepSource: '01 / source_file',
+      stepOutput: '02 / output',
+      pdfCalloutText: 'Want to combine multiple files into this PDF?',
+      pdfCalloutAdd: '+ Add more files',
       targetTitle: 'Output format',
       qualityLabel: 'Quality',
       resizeLabel: 'Max width (px, optional)',
@@ -111,10 +119,18 @@
       specSize: 'Dimensione',
       queueTitle: 'File selezionati ({n})',
       queueAdd: '+ Aggiungi file',
+      queueAddTile: 'Aggiungi altri file',
+      queueReorderHint: 'Trascina le schede o usa le frecce per riordinare',
       queueSkip: 'escluso dal PDF',
-      queueMoveUp: 'Sposta su',
-      queueMoveDown: 'Sposta giù',
+      queueMoveUp: 'Sposta prima',
+      queueMoveDown: 'Sposta dopo',
       queueRemove: 'Rimuovi file',
+      replaceBtn: 'Sostituisci',
+      clearBtn: 'Svuota',
+      stepSource: '01 / file_sorgente',
+      stepOutput: '02 / output',
+      pdfCalloutText: 'Vuoi unire più file in questo PDF?',
+      pdfCalloutAdd: '+ Aggiungi altri file',
       targetTitle: 'Formato di output',
       qualityLabel: 'Qualità',
       resizeLabel: 'Larghezza max (px, opzionale)',
@@ -270,7 +286,10 @@
     appendMode: false,
     selectedTarget: null,
     previewUrl: null,
-    resultUrl: null
+    resultUrl: null,
+    thumbUrls: new Map(), // File -> objectURL for visual previews
+    textSnippets: new Map(), // File -> short text snippet
+    dragSrcIdx: null
   };
 
   const dom = {};
@@ -1065,11 +1084,13 @@
     );
     const showAudioOpts = state.inputMode === 'file' && !multi && tgt === 'wav' && (singleCat === 'audio' || singleCat === 'video');
     const showPdfOpts = multi && tgt === 'pdf';
+    const showPdfCallout = state.inputMode === 'file' && !multi && single && tgt === 'pdf' && isPdfMergeable(single);
 
     dom.imageOptions.hidden = !showImageOpts;
     dom.audioOptions.hidden = !showAudioOpts;
     dom.pdfOptions.hidden = !showPdfOpts;
     dom.jsonOptions.hidden = tgt !== 'json';
+    if (dom.pdfMergeCallout) dom.pdfMergeCallout.hidden = !showPdfCallout;
   }
 
   function updateConvertButton() {
@@ -1096,40 +1117,159 @@
     dom.convertBtn.disabled = !(hasInput && state.selectedTarget);
   }
 
-  function renderQueue() {
+  function syncFileAssets() {
+    const active = new Set(state.files);
+    for (const [file, url] of state.thumbUrls.entries()) {
+      if (!active.has(file)) {
+        URL.revokeObjectURL(url);
+        state.thumbUrls.delete(file);
+      }
+    }
+    for (const file of state.textSnippets.keys()) {
+      if (!active.has(file)) {
+        state.textSnippets.delete(file);
+      }
+    }
+    state.files.forEach((file) => {
+      const cat = detectCategory(file);
+      if ((cat === 'image' || cat === 'audio' || cat === 'video') && !state.thumbUrls.has(file)) {
+        state.thumbUrls.set(file, URL.createObjectURL(file));
+      }
+      if ((cat === 'text' || cat === 'code') && getExt(file.name) !== 'docx' && !state.textSnippets.has(file)) {
+        state.textSnippets.set(file, null);
+        file.slice(0, 1200).text().then((txt) => {
+          if (!state.files.includes(file)) return;
+          state.textSnippets.set(file, txt + (file.size > 1200 ? '\n…' : ''));
+          if (state.inputMode === 'file') renderStage();
+        }).catch(() => {});
+      }
+    });
+  }
+
+  function renderStage() {
     if (state.inputMode !== 'file' || state.files.length === 0) {
-      dom.queueBox.hidden = true;
+      dom.dropzone.classList.remove('has-files', 'is-multi');
+      dom.dropzone.setAttribute('role', 'button');
+      dom.dropzone.setAttribute('tabindex', '0');
+      dom.dropzoneEmpty.hidden = false;
+      dom.dropzoneStage.hidden = true;
+      dom.stageSingle.hidden = true;
+      dom.stageSingle.innerHTML = '';
+      dom.stageMulti.hidden = true;
       dom.queueList.innerHTML = '';
+      dom.dropzoneToolbar.hidden = true;
       return;
     }
 
-    const multi = state.files.length > 1;
-    dom.queueBox.hidden = false;
+    syncFileAssets();
+    dom.dropzone.classList.add('has-files');
+    dom.dropzone.removeAttribute('role');
+    dom.dropzone.removeAttribute('tabindex');
+    dom.dropzoneEmpty.hidden = true;
+    dom.dropzoneStage.hidden = false;
+    dom.dropzoneToolbar.hidden = false;
+
+    if (state.files.length === 1) {
+      dom.dropzone.classList.remove('is-multi');
+      dom.stageMulti.hidden = true;
+      dom.queueList.innerHTML = '';
+      dom.stageSingle.hidden = false;
+
+      const file = state.files[0];
+      const cat = detectCategory(file);
+      const ext = getExt(file.name);
+      const url = state.thumbUrls.get(file);
+      const meta = `${t(CATEGORIES[cat].labelKey)}${ext ? ` (.${ext})` : ''} · ${formatBytes(file.size)}`;
+
+      let mediaHtml = '';
+      if (cat === 'image' && url) {
+        mediaHtml = `<div class="single-media single-media-img"><img src="${url}" alt="${escapeHtml(file.name)}" class="stage-preview-img"></div>`;
+      } else if (cat === 'video' && url) {
+        mediaHtml = `<div class="single-media"><video src="${url}" controls class="preview-video"></video></div>`;
+      } else if (cat === 'audio' && url) {
+        mediaHtml = `
+          <div class="single-media single-media-audio">
+            <span class="file-ext-badge">.${escapeHtml(ext || 'audio')}</span>
+            <audio src="${url}" controls class="preview-audio"></audio>
+          </div>
+        `;
+      } else if ((cat === 'text' || cat === 'code') && ext !== 'docx') {
+        const snippet = state.textSnippets.get(file);
+        mediaHtml = `<div class="single-media single-media-text"><pre class="preview-text">${escapeHtml(snippet || '…')}</pre></div>`;
+      } else {
+        mediaHtml = `
+          <div class="single-media single-media-badge">
+            <span class="file-ext-badge">.${escapeHtml(ext || 'file')}</span>
+          </div>
+        `;
+      }
+
+      dom.stageSingle.innerHTML = `
+        ${mediaHtml}
+        <div class="single-caption">
+          <span class="single-name" title="${escapeHtml(file.name)}">${escapeHtml(file.name)}</span>
+          <span class="single-meta">${escapeHtml(meta)}</span>
+        </div>
+      `;
+      return;
+    }
+
+    // Multi-file visual grid (images show actual thumbnails, text/code show mini snippet, others show badge)
+    dom.dropzone.classList.add('is-multi');
+    dom.stageSingle.hidden = true;
+    dom.stageSingle.innerHTML = '';
+    dom.stageMulti.hidden = false;
     dom.queueTitle.textContent = t('queueTitle', { n: state.files.length });
 
-    dom.queueList.innerHTML = state.files
+    const cardsHtml = state.files
       .map((file, idx) => {
         const cat = detectCategory(file);
         const ext = getExt(file.name);
         const num = String(idx + 1).padStart(2, '0');
-        const showSkip = multi && !isPdfMergeable(file);
-        const meta = `${t(CATEGORIES[cat].labelKey)}${ext ? ` (.${ext})` : ''} · ${formatBytes(file.size)}`;
+        const showSkip = !isPdfMergeable(file);
+        const url = state.thumbUrls.get(file);
+        const meta = `${ext ? `.${ext}` : t(CATEGORIES[cat].labelKey)} · ${formatBytes(file.size)}`;
+
+        let thumbHtml = '';
+        if (cat === 'image' && url) {
+          thumbHtml = `<img src="${url}" alt="${escapeHtml(file.name)}" class="vcard-img" draggable="false">`;
+        } else if ((cat === 'text' || cat === 'code') && ext !== 'docx') {
+          const snippet = state.textSnippets.get(file) || '';
+          thumbHtml = `<pre class="vcard-snippet">${escapeHtml(snippet.slice(0, 260) || '…')}</pre>`;
+        } else {
+          thumbHtml = `<span class="file-ext-badge is-sm">.${escapeHtml(ext || 'file')}</span>`;
+        }
+
         return `
-          <li class="queue-item">
-            <span class="queue-index">${num}</span>
-            <div class="queue-info">
-              <span class="queue-name" title="${escapeHtml(file.name)}">${escapeHtml(file.name)}</span>
-              <span class="queue-meta">${escapeHtml(meta)}${showSkip ? ` · <span class="queue-tag-skip">${escapeHtml(t('queueSkip'))}</span>` : ''}</span>
+          <li class="vcard${showSkip ? ' is-skipped' : ''}" draggable="true" data-idx="${idx}">
+            <div class="vcard-thumb">
+              <span class="vcard-order">${num}</span>
+              ${thumbHtml}
+              <button type="button" class="vcard-remove" data-remove="${idx}" aria-label="${escapeHtml(t('queueRemove'))}" title="${escapeHtml(t('queueRemove'))}">×</button>
             </div>
-            <div class="queue-actions">
-              <button type="button" class="queue-btn" data-move="up" data-idx="${idx}" aria-label="${escapeHtml(t('queueMoveUp'))}" ${idx === 0 ? 'disabled' : ''}>↑</button>
-              <button type="button" class="queue-btn" data-move="down" data-idx="${idx}" aria-label="${escapeHtml(t('queueMoveDown'))}" ${idx === state.files.length - 1 ? 'disabled' : ''}>↓</button>
-              <button type="button" class="queue-btn" data-remove="${idx}" aria-label="${escapeHtml(t('queueRemove'))}">×</button>
+            <div class="vcard-body">
+              <span class="vcard-name" title="${escapeHtml(file.name)}">${escapeHtml(file.name)}</span>
+              <span class="vcard-meta">${escapeHtml(meta)}${showSkip ? ` · <span class="queue-tag-skip">${escapeHtml(t('queueSkip'))}</span>` : ''}</span>
+            </div>
+            <div class="vcard-controls">
+              <button type="button" class="queue-btn" data-move="up" data-idx="${idx}" aria-label="${escapeHtml(t('queueMoveUp'))}" title="${escapeHtml(t('queueMoveUp'))}" ${idx === 0 ? 'disabled' : ''}>←</button>
+              <button type="button" class="queue-btn" data-move="down" data-idx="${idx}" aria-label="${escapeHtml(t('queueMoveDown'))}" title="${escapeHtml(t('queueMoveDown'))}" ${idx === state.files.length - 1 ? 'disabled' : ''}>→</button>
             </div>
           </li>
         `;
       })
       .join('');
+
+    const addTileHtml = `
+      <li class="vcard-add-wrap">
+        <button type="button" class="vcard-add" data-add-files="true">
+          <span class="vcard-add-plus" aria-hidden="true">+</span>
+          <span>${escapeHtml(t('queueAddTile'))}</span>
+        </button>
+      </li>
+    `;
+
+    dom.queueList.innerHTML = cardsHtml + addTileHtml;
   }
 
   function renderMatrix() {
@@ -1166,10 +1306,14 @@
     dom.metaRight.textContent = t('metaRight');
     dom.pasteFilenameLabel.textContent = t('pasteFilenameLabel');
     dom.pasteTextarea.placeholder = t('pastePlaceholder');
-    dom.specNameLabel.textContent = t('specName');
-    dom.specCatLabel.textContent = t('specCat');
-    dom.specSizeLabel.textContent = t('specSize');
+    dom.stepSourceLabel.textContent = t('stepSource');
+    dom.stepOutputLabel.textContent = t('stepOutput');
     dom.queueAddBtn.textContent = t('queueAdd');
+    dom.dropzoneReplaceBtn.textContent = t('replaceBtn');
+    dom.dropzoneClearBtn.textContent = t('clearBtn');
+    dom.queueReorderHint.textContent = t('queueReorderHint');
+    dom.pdfCalloutText.textContent = t('pdfCalloutText');
+    dom.pdfCalloutAddBtn.textContent = t('pdfCalloutAdd');
     dom.panelTargetTitle.textContent = t('targetTitle');
     dom.qualityLabel.textContent = t('qualityLabel');
     dom.resizeLabel.textContent = t('resizeLabel');
@@ -1187,59 +1331,9 @@
     dom.legendPlanned.textContent = t('legendPlanned');
 
     renderCategoryTabs();
-    renderQueue();
+    renderStage();
     renderTargets();
     renderMatrix();
-  }
-
-  async function renderPreview(file, category) {
-    revokeUrl('previewUrl');
-    dom.previewBox.innerHTML = '';
-
-    if (category === 'image') {
-      state.previewUrl = URL.createObjectURL(file);
-      const img = document.createElement('img');
-      img.className = 'preview-img';
-      img.alt = file.name;
-      img.src = state.previewUrl;
-      dom.previewBox.appendChild(img);
-      dom.previewBox.hidden = false;
-      return;
-    }
-
-    if (category === 'audio') {
-      state.previewUrl = URL.createObjectURL(file);
-      const audio = document.createElement('audio');
-      audio.className = 'preview-audio';
-      audio.controls = true;
-      audio.src = state.previewUrl;
-      dom.previewBox.appendChild(audio);
-      dom.previewBox.hidden = false;
-      return;
-    }
-
-    if (category === 'video') {
-      state.previewUrl = URL.createObjectURL(file);
-      const video = document.createElement('video');
-      video.className = 'preview-video';
-      video.controls = true;
-      video.src = state.previewUrl;
-      dom.previewBox.appendChild(video);
-      dom.previewBox.hidden = false;
-      return;
-    }
-
-    if ((category === 'text' || category === 'code') && getExt(file.name) !== 'docx') {
-      const slice = await file.slice(0, 4000).text();
-      const pre = document.createElement('pre');
-      pre.className = 'preview-text';
-      pre.textContent = slice + (file.size > 4000 ? '\n…' : '');
-      dom.previewBox.appendChild(pre);
-      dom.previewBox.hidden = false;
-      return;
-    }
-
-    dom.previewBox.hidden = true;
   }
 
   function syncQueueUi() {
@@ -1249,13 +1343,9 @@
     dom.resultAudio.removeAttribute('src');
 
     if (state.files.length === 0) {
-      dom.sourceCard.hidden = true;
-      dom.previewBox.hidden = true;
-      dom.previewBox.innerHTML = '';
-      revokeUrl('previewUrl');
       state.activeCategory = 'all';
       renderCategoryTabs();
-      renderQueue();
+      renderStage();
       renderTargets();
       setStatus('', '');
       return;
@@ -1267,15 +1357,9 @@
       const ext = getExt(file.name);
       state.activeCategory = cat;
 
-      dom.specName.textContent = file.name;
-      dom.specCat.textContent = `${t(CATEGORIES[cat].labelKey)}${ext ? ` (.${ext})` : ''}`;
-      dom.specSize.textContent = formatBytes(file.size);
-      dom.sourceCard.hidden = false;
-
       renderCategoryTabs();
-      renderQueue();
+      renderStage();
       renderTargets();
-      renderPreview(file, cat);
 
       if (ext === 'pdf') {
         setStatus(t('statusPdfInput'), '');
@@ -1288,14 +1372,10 @@
     }
 
     // Multiple files queued -> PDF merge view
-    dom.sourceCard.hidden = true;
-    dom.previewBox.hidden = true;
-    dom.previewBox.innerHTML = '';
-    revokeUrl('previewUrl');
     state.activeCategory = 'general';
 
     renderCategoryTabs();
-    renderQueue();
+    renderStage();
     renderTargets();
 
     const mergeableCount = state.files.filter(isPdfMergeable).length;
@@ -1321,20 +1401,22 @@
   function resetAll() {
     revokeUrl('previewUrl');
     revokeUrl('resultUrl');
+    for (const url of state.thumbUrls.values()) {
+      URL.revokeObjectURL(url);
+    }
+    state.thumbUrls.clear();
+    state.textSnippets.clear();
     state.files = [];
     state.activeCategory = 'all';
     state.selectedTarget = null;
     dom.fileInput.value = '';
     dom.pasteTextarea.value = '';
-    dom.sourceCard.hidden = true;
-    dom.previewBox.hidden = true;
-    dom.previewBox.innerHTML = '';
     dom.resultCard.hidden = true;
     dom.resultAudio.hidden = true;
     dom.resultAudio.removeAttribute('src');
     setStatus('', '');
     renderCategoryTabs();
-    renderQueue();
+    renderStage();
     renderTargets();
   }
 
@@ -1478,7 +1560,16 @@
     dom.modePasteBtn = document.getElementById('mode-paste-btn');
     dom.tabs = document.getElementById('cv-category-tabs');
     dom.dropzoneWrap = document.getElementById('dropzone-wrap');
+    dom.stepSourceLabel = document.getElementById('step-source-label');
+    dom.stepOutputLabel = document.getElementById('step-output-label');
+    dom.dropzoneToolbar = document.getElementById('dropzone-toolbar');
+    dom.dropzoneReplaceBtn = document.getElementById('dropzone-replace-btn');
+    dom.dropzoneClearBtn = document.getElementById('dropzone-clear-btn');
     dom.dropzone = document.getElementById('dropzone');
+    dom.dropzoneEmpty = document.getElementById('dropzone-empty');
+    dom.dropzoneStage = document.getElementById('dropzone-stage');
+    dom.stageSingle = document.getElementById('stage-single');
+    dom.stageMulti = document.getElementById('stage-multi');
     dom.dropTitle = document.getElementById('dropzone-title');
     dom.dropHint = document.getElementById('dropzone-hint');
     dom.metaLeft = document.getElementById('dropzone-meta-left');
@@ -1488,18 +1579,13 @@
     dom.pasteFilenameLabel = document.getElementById('paste-filename-label');
     dom.pasteFilename = document.getElementById('paste-filename');
     dom.pasteTextarea = document.getElementById('paste-textarea');
-    dom.sourceCard = document.getElementById('source-card');
-    dom.specNameLabel = document.getElementById('spec-name-label');
-    dom.specCatLabel = document.getElementById('spec-cat-label');
-    dom.specSizeLabel = document.getElementById('spec-size-label');
-    dom.specName = document.getElementById('spec-name');
-    dom.specCat = document.getElementById('spec-cat');
-    dom.specSize = document.getElementById('spec-size');
-    dom.queueBox = document.getElementById('queue-box');
     dom.queueTitle = document.getElementById('queue-title');
+    dom.queueReorderHint = document.getElementById('queue-reorder-hint');
     dom.queueAddBtn = document.getElementById('queue-add-btn');
     dom.queueList = document.getElementById('queue-list');
-    dom.previewBox = document.getElementById('preview-box');
+    dom.pdfMergeCallout = document.getElementById('pdf-merge-callout');
+    dom.pdfCalloutText = document.getElementById('pdf-callout-text');
+    dom.pdfCalloutAddBtn = document.getElementById('pdf-callout-add-btn');
     dom.panelTargetTitle = document.getElementById('panel-target-title');
     dom.targetSelected = document.getElementById('panel-target-selected');
     dom.targetGrid = document.getElementById('target-grid');
@@ -1550,11 +1636,7 @@
         dom.modePasteBtn.classList.toggle('is-active', mode === 'paste');
         dom.dropzoneWrap.hidden = mode !== 'file';
         dom.pasteBox.hidden = mode !== 'paste';
-        if (mode === 'paste') {
-          dom.sourceCard.hidden = true;
-          dom.queueBox.hidden = true;
-          dom.previewBox.hidden = true;
-        } else {
+        if (mode === 'file') {
           syncQueueUi();
           return;
         }
@@ -1573,11 +1655,14 @@
     });
 
     // Dropzone click / keyboard / drag
-    dom.dropzone.addEventListener('click', () => {
+    dom.dropzone.addEventListener('click', (event) => {
+      if (state.files.length > 0) return;
+      if (event.target.closest('button, audio, video, a, input')) return;
       state.appendMode = false;
       dom.fileInput.click();
     });
     dom.dropzone.addEventListener('keydown', (event) => {
+      if (state.files.length > 0) return;
       if (event.key === 'Enter' || event.key === ' ') {
         event.preventDefault();
         state.appendMode = false;
@@ -1588,6 +1673,16 @@
       state.appendMode = true;
       dom.fileInput.click();
     });
+    dom.pdfCalloutAddBtn.addEventListener('click', () => {
+      state.appendMode = true;
+      dom.fileInput.click();
+    });
+    dom.dropzoneReplaceBtn.addEventListener('click', () => {
+      state.appendMode = false;
+      dom.fileInput.click();
+    });
+    dom.dropzoneClearBtn.addEventListener('click', resetAll);
+
     dom.fileInput.addEventListener('change', (event) => {
       handleSelectedFiles(event.target.files, state.appendMode);
       dom.fileInput.value = '';
@@ -1596,26 +1691,36 @@
 
     ['dragenter', 'dragover'].forEach((type) => {
       dom.dropzone.addEventListener(type, (event) => {
+        if (state.dragSrcIdx !== null) return; // Internal card reorder
         event.preventDefault();
         dom.dropzone.classList.add('is-dragover');
       });
     });
     ['dragleave', 'drop'].forEach((type) => {
       dom.dropzone.addEventListener(type, (event) => {
+        if (state.dragSrcIdx !== null) return;
         event.preventDefault();
         dom.dropzone.classList.remove('is-dragover');
       });
     });
     dom.dropzone.addEventListener('drop', (event) => {
+      if (state.dragSrcIdx !== null) return;
       const files = event.dataTransfer && event.dataTransfer.files;
       if (files && files.length) {
-        // Append when dropping onto an existing PDF queue; otherwise replace cleanly
-        handleSelectedFiles(files, state.files.length > 0 && state.selectedTarget === 'pdf');
+        // Append when dropping onto an existing multi-file queue or PDF target; otherwise replace cleanly
+        const shouldAppend = state.files.length > 1 || (state.files.length === 1 && state.selectedTarget === 'pdf');
+        handleSelectedFiles(files, shouldAppend);
       }
     });
 
-    // Queue reorder & remove
+    // Visual queue click actions (add tile, reorder arrows, remove)
     dom.queueList.addEventListener('click', (event) => {
+      const addTile = event.target.closest('[data-add-files]');
+      if (addTile) {
+        state.appendMode = true;
+        dom.fileInput.click();
+        return;
+      }
       const removeBtn = event.target.closest('[data-remove]');
       if (removeBtn) {
         const idx = parseInt(removeBtn.getAttribute('data-remove'), 10);
@@ -1632,9 +1737,66 @@
           const tmp = state.files[idx];
           state.files[idx] = state.files[swap];
           state.files[swap] = tmp;
-          renderQueue();
+          renderStage();
         }
       }
+    });
+
+    // Drag-and-drop reordering between cards in the visual queue
+    dom.queueList.addEventListener('dragstart', (event) => {
+      const card = event.target.closest('.vcard[data-idx]');
+      if (!card) return;
+      state.dragSrcIdx = parseInt(card.getAttribute('data-idx'), 10);
+      card.classList.add('is-dragging');
+      if (event.dataTransfer) {
+        event.dataTransfer.effectAllowed = 'move';
+        event.dataTransfer.setData('text/plain', String(state.dragSrcIdx));
+      }
+    });
+
+    dom.queueList.addEventListener('dragover', (event) => {
+      if (state.dragSrcIdx === null) return;
+      const card = event.target.closest('.vcard[data-idx]');
+      if (!card) return;
+      event.preventDefault();
+      if (event.dataTransfer) event.dataTransfer.dropEffect = 'move';
+      dom.queueList.querySelectorAll('.vcard.is-drag-target').forEach((el) => {
+        if (el !== card) el.classList.remove('is-drag-target');
+      });
+      const targetIdx = parseInt(card.getAttribute('data-idx'), 10);
+      if (targetIdx !== state.dragSrcIdx) {
+        card.classList.add('is-drag-target');
+      }
+    });
+
+    dom.queueList.addEventListener('dragleave', (event) => {
+      const card = event.target.closest('.vcard[data-idx]');
+      if (card) card.classList.remove('is-drag-target');
+    });
+
+    dom.queueList.addEventListener('drop', (event) => {
+      if (state.dragSrcIdx === null) return;
+      event.preventDefault();
+      event.stopPropagation();
+      const card = event.target.closest('.vcard[data-idx]');
+      const fromIdx = state.dragSrcIdx;
+      state.dragSrcIdx = null;
+      dom.queueList.querySelectorAll('.vcard').forEach((el) => {
+        el.classList.remove('is-dragging', 'is-drag-target');
+      });
+      if (!card) return;
+      const toIdx = parseInt(card.getAttribute('data-idx'), 10);
+      if (isNaN(toIdx) || fromIdx === toIdx) return;
+      const [moved] = state.files.splice(fromIdx, 1);
+      state.files.splice(toIdx, 0, moved);
+      renderStage();
+    });
+
+    dom.queueList.addEventListener('dragend', () => {
+      state.dragSrcIdx = null;
+      dom.queueList.querySelectorAll('.vcard').forEach((el) => {
+        el.classList.remove('is-dragging', 'is-drag-target');
+      });
     });
 
     // Target selection
